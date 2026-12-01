@@ -17,3 +17,4 @@
 - Public briefings share a safe text-and-reference renderer, so stored research stays unchanged while web sources and numbered citations remain navigable.
 - App inquiry emails share an email-safe layout and style tokens; admin mail bodies use an escaped plain-text paragraph renderer so formatting never changes stored correspondence.
 - Ads dashboard reads Google Ads live via the connector gateway in an admin-checked server function; credentials never reach the browser and missing data shows as unavailable, not zero.
+- Admin email pictures reuse escaped message text and admin-authenticated on-demand Workspace reads by stored message ID; never render mail HTML or change correspondence, block local-network URLs and tracking pixels, and bound raster attachment previews with visibility and failed-load controls.

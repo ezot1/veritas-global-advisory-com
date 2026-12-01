@@ -674,7 +674,7 @@ function SubmissionDetail({
       {s.message && (
         <section className="mb-6">
           <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Message</div>
-          <EmailMessageBody text={s.message} />
+          <EmailMessageBody key={s.id} text={s.message} {...(s.form_type === "email" ? { submissionId: s.id } : {})} />
         </section>
       )}
 
@@ -826,7 +826,7 @@ function ReplyThread({ submission: s, onReplied }: { submission: Submission; onR
                 </div>
               </div>
               <div className="text-sm font-semibold mb-3 [overflow-wrap:anywhere]">{m.subject}</div>
-              <EmailMessageBody text={m.body_text} />
+              <EmailMessageBody key={m.id} text={m.body_text} {...(m.direction === "inbound" ? { messageId: m.id } : {})} />
               {m.error_message && <div className="mt-2 text-xs text-red-600">{m.error_message}</div>}
             </li>
           ))}
@@ -1745,7 +1745,7 @@ function ReceivedRepliesPanel() {
             </button>
             {openId === r.id && (
               <div className="px-4 pb-4">
-                <div className="border-t border-border pt-4"><EmailMessageBody text={r.body_text} /></div>
+                <div className="border-t border-border pt-4"><EmailMessageBody key={r.id} text={r.body_text} messageId={r.id} /></div>
               </div>
             )}
           </div>
