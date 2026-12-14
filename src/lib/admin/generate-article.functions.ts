@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { ResearchGenerationError } from "@/lib/article-research";
 
 export const generateArticleNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -20,5 +21,10 @@ export const generateArticleNow = createServerFn({ method: "POST" })
     if (error) throw error;
     if (state.paused_reason && !data.resume) return { status: "paused" as const, reason: state.paused_reason };
     const { generateArticle } = await import("@/lib/article-generator.server");
-    return { status: "published" as const, ...await generateArticle(true, data.resume, data.topic) };
+    try {
+      return { status: "published" as const, ...await generateArticle(true, data.resume, data.topic) };
+    } catch (error) {
+      if (error instanceof ResearchGenerationError) return { status: "failed" as const, reason: error.message, code: error.code };
+      throw error;
+    }
   });

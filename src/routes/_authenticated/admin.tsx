@@ -66,7 +66,7 @@ function AdminPage() {
       const topic = articleTopic.trim();
       const data = topic ? { resume: articlePaused, topic } : { resume: articlePaused };
       const result = await generateArticleFn({ data });
-      if (result.status === "paused") {
+      if (result.status === "paused" || result.status === "failed") {
         setArticlePaused(true);
         setArticleNotice(`${result.reason}. Review the failure before approving a fresh attempt.`);
       } else {
@@ -75,6 +75,7 @@ function AdminPage() {
         setArticleNotice(`New briefing published: ${result.title}. Two-week automatic publication is active.`);
       }
     } catch (e) {
+      setArticlePaused(true);
       setArticleNotice(e instanceof Error ? e.message : "Article generation failed");
     } finally {
       setGeneratingArticle(false);

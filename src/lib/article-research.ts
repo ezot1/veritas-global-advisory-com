@@ -24,17 +24,48 @@ export function cleanSourceUrl(url: string) {
   return url.trim().replace(/[)\].,;:!?'"]+$/, "");
 }
 
+export class ResearchGenerationError extends Error {
+  constructor(public readonly code: "refused" | "content_filter" | "incomplete" | "invalid_article" | "invalid_sources", message: string) {
+    super(message);
+    this.name = "ResearchGenerationError";
+  }
+}
+
+export function requireCompletedResearch(status: string | undefined, reason: string | undefined, refused: boolean) {
+  if (reason === "content_filter") throw new ResearchGenerationError("content_filter", "The research provider stopped this response with a content filter. No article was published. Review the request before approving another attempt; the filter cannot be bypassed.");
+  if (refused) throw new ResearchGenerationError("refused", "The research provider declined this request. No article was published. Review the requested topic before approving another attempt.");
+  if (status !== "completed") throw new ResearchGenerationError("incomplete", "The research provider returned an unfinished response. No article was published. Check the request outcome before approving another attempt.");
+}
+
+/** Repair presentation punctuation only when it matches an actual researched URL. */
+export function parseResearchArticle(text: string, researchedUrls: Set<string>) {
+  let article: z.infer<typeof researchArticleSchema>;
+  try {
+    const draft = researchArticleResponseSchema.parse(JSON.parse(text));
+    draft.sources = draft.sources.map((source) => {
+      const original = source.url.trim();
+      const cleaned = cleanSourceUrl(original);
+      const matching = [...researchedUrls].find((url) => url.trim().replace(/\/$/, "") === cleaned.replace(/\/$/, ""));
+      return { ...source, url: researchedUrls.has(original) ? original : matching?.trim() ?? original };
+    });
+    article = researchArticleSchema.parse(draft);
+  } catch {
+    throw new ResearchGenerationError("invalid_article", "The response did not meet the article format or source-link requirements. No article was published. Review the request before approving another attempt.");
+  }
+  validateResearchSources(article, researchedUrls);
+  return article;
+}
+
 export function validateResearchSources(article: z.infer<typeof researchArticleSchema>, researchedUrls: Set<string>) {
-  const normalize = (url: string) => cleanSourceUrl(url).replace(/\/$/, "");
+  const normalize = (url: string) => url.trim().replace(/\/$/, "");
   const allowed = new Set([...researchedUrls].map(normalize));
   for (const source of article.sources) {
-    source.url = cleanSourceUrl(source.url);
     if (!source.url.startsWith("https://") || !allowed.has(normalize(source.url))) {
-      throw new Error("Research source was not returned by web research");
+      throw new ResearchGenerationError("invalid_sources", "Research source was not returned by web research. No article was published.");
     }
   }
   const citations = [...article.body.join(" ").matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
   if (article.sources.some((_, i) => !citations.includes(i + 1)) || citations.some((n) => n < 1 || n > article.sources.length)) {
-    throw new Error("Research citations do not match the bibliography");
+    throw new ResearchGenerationError("invalid_sources", "Research citations do not match the bibliography. No article was published.");
   }
 }

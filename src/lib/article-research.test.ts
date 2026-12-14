@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { cleanSourceUrl, ARTICLE_INTERVAL_DAYS, researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
+import { cleanSourceUrl, parseResearchArticle, requireCompletedResearch, ARTICLE_INTERVAL_DAYS, researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
 
 describe("article research rules", () => {
   it("uses the requested two-week interval", () => expect(ARTICLE_INTERVAL_DAYS).toBe(14));
@@ -30,4 +30,40 @@ describe("article research rules", () => {
 });
 it("strips stray trailing punctuation from source URLs", () => {
   expect(cleanSourceUrl("https://example.org/report.html)")).toBe("https://example.org/report.html");
+});
+
+const urls = ["https://example.org/report.pdf", "https://example.org/report_(2026)", "https://example.org/third", "https://example.org/fourth"];
+function draft() {
+  return {
+    title: "Regional institutions face a consequential test",
+    summary: "An independently researched assessment of regional institutions and their response to changing economic and security conditions.",
+    body: Array.from({ length: 10 }, (_, i) => `This substantive paragraph assesses regional evidence and institutional developments with sufficient detail to support analysis [${i % 4 + 1}].`),
+    sources: urls.map((url, i) => ({ title: `Official source ${i + 1}`, url })),
+  };
+}
+it("cleans a trailing punctuation error before final validation only against researched URLs", () => {
+  const article = draft();
+  article.sources[0]!.url += ").";
+  expect(parseResearchArticle(JSON.stringify(article), new Set(urls)).sources[0]?.url).toBe(urls[0]);
+});
+it("preserves a legitimate researched URL ending in parentheses", () => {
+  expect(parseResearchArticle(JSON.stringify(draft()), new Set(urls)).sources[1]?.url).toBe(urls[1]);
+});
+it("does not turn an unresearched link into an accepted source", () => {
+  const article = draft();
+  article.sources[0]!.url = "https://example.org/fabricated).";
+  expect(() => parseResearchArticle(JSON.stringify(article), new Set(urls))).toThrow("not returned by web research");
+});
+it("continues to reject citations missing from the bibliography", () => {
+  const article = draft();
+  article.body[0] += " Unsupported citation [9].";
+  expect(() => parseResearchArticle(JSON.stringify(article), new Set(urls))).toThrow("citations do not match");
+});
+it("distinguishes a content filter from an ordinary incomplete response", () => {
+  expect(() => requireCompletedResearch("incomplete", "content_filter", false)).toThrow("content filter");
+  expect(() => requireCompletedResearch("incomplete", "max_output_tokens", false)).toThrow("unfinished response");
+});
+it("never accepts a refusal even on a completed response", () => {
+  expect(() => requireCompletedResearch("completed", undefined, true)).toThrow("declined this request");
+  expect(() => requireCompletedResearch("completed", undefined, false)).not.toThrow();
 });

@@ -65,4 +65,12 @@ describe("article pause recovery", () => {
       p_article: expect.objectContaining({ region: "Americas", title: article.title }),
     }));
   });
+  it("records the content-filter reason and never retries or publishes its incomplete output", async () => {
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValue({ error: null });
+    mocks.generate.mockResolvedValue({ status: "incomplete", incomplete_details: { reason: "content_filter" }, output: [] });
+    await expect(generateArticle(true, true)).rejects.toThrow("content filter");
+    expect(mocks.generate).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenCalledWith("fail_article_generation", expect.objectContaining({ p_reason: expect.stringContaining("content filter") }));
+    expect(mocks.rpc).not.toHaveBeenCalledWith("complete_article_generation", expect.anything());
+  });
 });

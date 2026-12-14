@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
-import { researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
+import { ResearchGenerationError, parseResearchArticle, requireCompletedResearch, researchArticleResponseSchema, researchPrompt } from "./article-research";
 import { RECENT_ROTATION_LIMIT, selectBalancedFocus } from "./article-rotation";
 
 export { REGIONAL_FOCUSES } from "./article-rotation";
@@ -50,22 +50,22 @@ export async function generateArticle(manual = true, resume = false, commissione
     });
     const researchedUrls = new Set<string>();
     let text = "";
+    let refused = false;
     for (const item of response.output) {
       if (item.type === "web_search_call" && item.action) {
         if (item.action.type === "search") item.action.sources?.forEach((s) => researchedUrls.add(s.url));
         if ((item.action.type === "open_page" || item.action.type === "find_in_page") && item.action.url) researchedUrls.add(item.action.url);
       }
       if (item.type === "message") for (const part of item.content) {
-        if (part.type === "refusal") throw new Error("Research generation was refused");
+        if (part.type === "refusal") refused = true;
         if (part.type === "output_text") {
           text += part.text;
           for (const annotation of part.annotations) if (annotation.type === "url_citation") researchedUrls.add(annotation.url);
         }
       }
     }
-    if (response.status !== "completed") throw new Error("Research generation did not complete");
-    const article = researchArticleSchema.parse(JSON.parse(text));
-    validateResearchSources(article, researchedUrls);
+    requireCompletedResearch(response.status, response.incomplete_details?.reason, refused);
+    const article = parseResearchArticle(text, researchedUrls);
     const slug = `${slugify(article.title)}-${token.slice(0, 8)}`;
     const { data: completed, error: completeError } = await supabaseAdmin.rpc("complete_article_generation", {
       p_token: token,
@@ -81,7 +81,7 @@ export async function generateArticle(manual = true, resume = false, commissione
     if (!completed) throw new Error("Research publication lock was lost");
     return { slug, region: pick.region, continent: pick.continent, title: article.title };
   } catch (err) {
-    const reason = err instanceof GatewayError ? `Research generation paused: ${err.code}` : "Research generation needs review before another attempt";
+    const reason = err instanceof ResearchGenerationError ? err.message : err instanceof GatewayError ? `Research generation paused: ${err.code}` : "Research generation needs review before another attempt";
     const { error: releaseError } = await supabaseAdmin.rpc("fail_article_generation", { p_token: token, p_reason: reason });
     if (releaseError) console.error("Could not record article generation pause", releaseError);
     throw err;
