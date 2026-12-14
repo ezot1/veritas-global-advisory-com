@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { ARTICLE_INTERVAL_DAYS, researchArticleSchema, validateResearchSources } from "./article-research";
+import { z } from "zod";
+import { ARTICLE_INTERVAL_DAYS, researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
 
 describe("article research rules", () => {
   it("uses the requested two-week interval", () => expect(ARTICLE_INTERVAL_DAYS).toBe(14));
+  it("restores the shorter institutional briefing style", () => {
+    const prompt = researchPrompt("Africa", "regional integration", "2026-12-14");
+    expect(prompt).toContain("approximately 1,200-word institutional research briefing");
+    expect(prompt).toContain("10-14 substantive paragraphs");
+    expect(prompt).not.toContain("doctoral-level");
+  });
+  it("does not send the unsupported URI format to the AI provider", () => {
+    const schema = JSON.stringify(z.toJSONSchema(researchArticleResponseSchema));
+    expect(schema).not.toContain('"format":"uri"');
+  });
   it("rejects generic short articles without sourced evidence", () => {
     expect(researchArticleSchema.safeParse({ title: "A generic regional overview", summary: "Generic", body: ["Commentary"], sources: [] }).success).toBe(false);
   });
