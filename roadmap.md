@@ -1,5 +1,6 @@
 # Trust updates
-- [ ] Publish a commissioned, sourced Americas briefing on violent religious extremism and documented foreign-state exploitation of religious organisations, verify its public page, and publish the site.
+- [ ] Publish the commissioned Americas briefing and verify its public page. Blocked: the single requested attempt on 14 December returned an incomplete provider response containing only a refusal (gateway log 01a273ba-646d-7569-bf17-5b60668fb6e5); no draft or article was saved. Generation remains paused with no active lease. A further attempt requires explicit user approval; the site was not republished.
+- [x] Add an optional commissioned-topic control while retaining research validation, authenticated approval, and publication safeguards; fourteen article tests pass.
 - [x] Strengthen briefing rules against copied or closely paraphrased source material and make the requested publication attempt. The filter passed, but a malformed source URL stopped saving; trailing URL punctuation is now cleaned and tested.
 - [x] Restore the earlier institutional article-writing style, retain the 14-day schedule, and balance coverage across six continents using recent publications; eleven tests and the latest build pass.
 - [x] Run one approved article attempt; the provider rejected an unsupported response-schema URL format before generation, so no article was saved and the pause remained active.
