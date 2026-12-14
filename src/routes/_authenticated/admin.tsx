@@ -55,6 +55,7 @@ function AdminPage() {
   const [generatingArticle, setGeneratingArticle] = useState(false);
   const [articleNotice, setArticleNotice] = useState<string | null>(null);
   const [articlePaused, setArticlePaused] = useState(false);
+  const [articleTopic, setArticleTopic] = useState("");
   const generateArticleFn = useServerFn(generateArticleNow);
 
   async function handleGenerateArticle() {
@@ -62,12 +63,15 @@ function AdminPage() {
     setGeneratingArticle(true);
     setArticleNotice(null);
     try {
-      const result = await generateArticleFn({ data: { resume: articlePaused } });
+      const topic = articleTopic.trim();
+      const data = topic ? { resume: articlePaused, topic } : { resume: articlePaused };
+      const result = await generateArticleFn({ data });
       if (result.status === "paused") {
         setArticlePaused(true);
         setArticleNotice(`${result.reason}. Review the failure before approving a fresh attempt.`);
       } else {
         setArticlePaused(false);
+        setArticleTopic("");
         setArticleNotice(`New briefing published: ${result.title}. Two-week automatic publication is active.`);
       }
     } catch (e) {
@@ -233,6 +237,21 @@ function AdminPage() {
               <div className="text-2xl font-semibold text-[var(--navy-deep)] mt-1">{n}</div>
             </div>
           ))}
+        </div>
+
+        <div className="mb-6 flex flex-col gap-2 border border-border bg-card p-4 sm:flex-row sm:items-center">
+          <label htmlFor="commissioned-article-topic" className="shrink-0 text-xs font-semibold uppercase tracking-wider text-foreground">
+            Commissioned topic <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+          </label>
+          <input
+            id="commissioned-article-topic"
+            value={articleTopic}
+            onChange={(event) => setArticleTopic(event.target.value)}
+            maxLength={1200}
+            disabled={generatingArticle}
+            placeholder="Leave blank for automatic continental rotation"
+            className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+          />
         </div>
 
         <div className="flex items-center gap-1 mb-5 border-b border-border overflow-x-auto whitespace-nowrap bg-white px-2">

@@ -1,5 +1,6 @@
 # Trust updates
-- [ ] Revise briefing rules to require independent synthesis without copied or closely paraphrased source material, make the requested publication attempt, verify the result, and publish the site if successful.
+- [ ] Publish a commissioned, sourced Americas briefing on violent religious extremism and documented foreign-state exploitation of religious organisations, verify its public page, and publish the site.
+- [x] Strengthen briefing rules against copied or closely paraphrased source material and make the requested publication attempt. The filter passed, but a malformed source URL stopped saving; trailing URL punctuation is now cleaned and tested.
 - [x] Restore the earlier institutional article-writing style, retain the 14-day schedule, and balance coverage across six continents using recent publications; eleven tests and the latest build pass.
 - [x] Run one approved article attempt; the provider rejected an unsupported response-schema URL format before generation, so no article was saved and the pause remained active.
 - [x] Run the approved corrected article attempt after the response-format fix. The provider accepted the corrected schema but stopped the response with its protected-material content filter (gateway log 01a273ac-bfd4-7790-95da-c0909a1c6047, 2026-12-14T08:30:42Z). No article was saved; automation remains paused and no further retry was made.

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const generateArticleNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ resume: z.boolean().default(false) }))
+  .inputValidator(z.object({ resume: z.boolean().default(false), topic: z.string().trim().max(1200).optional() }))
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const { data: role } = await supabase
@@ -20,5 +20,5 @@ export const generateArticleNow = createServerFn({ method: "POST" })
     if (error) throw error;
     if (state.paused_reason && !data.resume) return { status: "paused" as const, reason: state.paused_reason };
     const { generateArticle } = await import("@/lib/article-generator.server");
-    return { status: "published" as const, ...await generateArticle(true, data.resume) };
+    return { status: "published" as const, ...await generateArticle(true, data.resume, data.topic) };
   });

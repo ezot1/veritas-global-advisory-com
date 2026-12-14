@@ -20,7 +20,7 @@ function formatDate(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-export async function generateArticle(manual = true, resume = false) {
+export async function generateArticle(manual = true, resume = false, commissionedTopic?: string) {
   const token = crypto.randomUUID();
   const { data: claimed, error } = await supabaseAdmin.rpc("claim_article_generation", { p_token: token, p_manual: manual, p_resume: resume });
   if (error) throw error;
@@ -38,9 +38,11 @@ export async function generateArticle(manual = true, resume = false) {
       continent: row.continent,
       publishedAt: row.created_at,
     })));
+    const topic = commissionedTopic?.trim();
+    const focus = topic ? `${pick.focus}. Commissioned topic: ${topic}` : pick.focus;
     const response = await generateResponse({
       model: "openai/gpt-6-astra",
-      input: researchPrompt(pick.continent, pick.focus, new Date().toISOString().slice(0, 10)),
+      input: researchPrompt(pick.continent, focus, new Date().toISOString().slice(0, 10)),
       tools: [{ type: "web_search", search_context_size: "high" }],
       max_tool_calls: 10,
       include: ["web_search_call.action.sources"],
