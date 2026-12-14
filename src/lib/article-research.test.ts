@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { ARTICLE_INTERVAL_DAYS, researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
+import { cleanSourceUrl, ARTICLE_INTERVAL_DAYS, researchArticleResponseSchema, researchArticleSchema, researchPrompt, validateResearchSources } from "./article-research";
 
 describe("article research rules", () => {
   it("uses the requested two-week interval", () => expect(ARTICLE_INTERVAL_DAYS).toBe(14));
@@ -27,4 +27,7 @@ describe("article research rules", () => {
   it("rejects citations to sources not found during research", () => {
     expect(() => validateResearchSources({ title: "Research", summary: "Summary", body: ["Evidence [1]"], sources: [{ title: "Invented source", url: "https://example.org/invented" }] }, new Set())).toThrow("not returned");
   });
+});
+it("strips stray trailing punctuation from source URLs", () => {
+  expect(cleanSourceUrl("https://example.org/report.html)")).toBe("https://example.org/report.html");
 });
