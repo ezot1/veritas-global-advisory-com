@@ -10,6 +10,13 @@ describe("article research rules", () => {
     expect(prompt).toContain("10-14 substantive paragraphs");
     expect(prompt).not.toContain("doctoral-level");
   });
+  it("requires independent synthesis instead of protected source wording", () => {
+    const prompt = researchPrompt("North America", "trade and investment", "2026-12-14");
+    expect(prompt).toContain("independent synthesis across sources");
+    expect(prompt).toContain("do not reproduce, quote, excerpt, or closely paraphrase source wording");
+    expect(prompt).toContain("brief factual descriptions");
+    expect(prompt).toContain("rather than copying headlines");
+  });
   it("does not send the unsupported URI format to the AI provider", () => {
     const schema = JSON.stringify(z.toJSONSchema(researchArticleResponseSchema));
     expect(schema).not.toContain('"format":"uri"');
