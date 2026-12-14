@@ -1,7 +1,7 @@
 # Trust updates
 - [x] Restore the earlier institutional article-writing style, retain the 14-day schedule, and balance coverage across six continents using recent publications; eleven tests and the latest build pass.
 - [x] Run one approved article attempt; the provider rejected an unsupported response-schema URL format before generation, so no article was saved and the pause remained active.
-- [ ] Run the approved corrected article attempt after the response-format fix and verify its publication outcome.
+- [x] Run the approved corrected article attempt after the response-format fix. The provider accepted the corrected schema but stopped the response with its protected-material content filter (gateway log 01a273ac-bfd4-7790-95da-c0909a1c6047, 2026-12-14T08:30:42Z). No article was saved; automation remains paused and no further retry was made.
 - [x] Fix article pause recovery with admin-approved single attempts; resume only after successful publication. Verified database recovery, failure/lease guards, strict 14-day gate, active daily checks, five automated tests and signed-in admin control. No live article generated; recovery controls require publishing.
 - [x] Tidy email bodies, conversation headers and outgoing inquiry emails; checked real inbox messages and rendered all three email templates on desktop and mobile without overflow or runtime errors. Future outgoing emails require publishing; existing sent emails remain unchanged.
 - [x] Make article source URLs clickable and organize references with citation navigation; preserve stored research.
