@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sendAdminReply, listSubmissionMessages, listInboundReplies, type InboundReply } from "@/lib/admin/reply.functions";
 import { sendComposedEmail, listSentEmails, listAllSentEmails } from "@/lib/admin/compose.functions";
 import { syncMailboxReplies } from "@/lib/admin/mailbox-sync.functions";
+import { CONTINENTS, type Continent } from "@/lib/article-rotation";
 import { generateArticleNow } from "@/lib/admin/generate-article.functions";
 import { listReplyTracking, type ReplyTrackingContact } from "@/lib/admin/reply-tracking.functions";
 import {
@@ -56,15 +57,20 @@ function AdminPage() {
   const [articleNotice, setArticleNotice] = useState<string | null>(null);
   const [articlePaused, setArticlePaused] = useState(false);
   const [articleTopic, setArticleTopic] = useState("");
+  const [articleContinent, setArticleContinent] = useState<Continent | "">("");
   const generateArticleFn = useServerFn(generateArticleNow);
 
   async function handleGenerateArticle() {
+    if (articleTopic.trim() && !articleContinent) {
+      setArticleNotice("Choose a continent for the commissioned topic before generating an article.");
+      return;
+    }
     if (articlePaused && !window.confirm("Review the previous failure and restore any required credits or provider access first. If the previous outcome was uncertain, check its request logs to avoid repeating billed work. Start one fresh article attempt? Automatic publication resumes only if it succeeds.")) return;
     setGeneratingArticle(true);
     setArticleNotice(null);
     try {
       const topic = articleTopic.trim();
-      const data = topic ? { resume: articlePaused, topic } : { resume: articlePaused };
+      const data = topic && articleContinent ? { resume: articlePaused, topic, continent: articleContinent } : { resume: articlePaused };
       const result = await generateArticleFn({ data });
       if (result.status === "paused" || result.status === "failed") {
         setArticlePaused(true);
@@ -72,6 +78,7 @@ function AdminPage() {
       } else {
         setArticlePaused(false);
         setArticleTopic("");
+        setArticleContinent("");
         setArticleNotice(`New briefing published: ${result.title}. Two-week automatic publication is active.`);
       }
     } catch (e) {
@@ -253,6 +260,16 @@ function AdminPage() {
             placeholder="Leave blank for automatic continental rotation"
             className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           />
+          {articleTopic.trim() && <div className="flex flex-col gap-1">
+            <label htmlFor="commissioned-article-continent" className="text-xs font-semibold text-foreground">Topic continent (required)</label>
+            <select id="commissioned-article-continent" value={articleContinent}
+              onChange={(event) => setArticleContinent(CONTINENTS.find((continent) => continent === event.target.value) ?? "")}
+              disabled={generatingArticle}
+              className="rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground">
+              <option value="">Choose a continent</option>
+              {CONTINENTS.map((continent) => <option key={continent} value={continent}>{continent}</option>)}
+            </select>
+          </div>}
         </div>
 
         <div className="flex items-center gap-1 mb-5 border-b border-border overflow-x-auto whitespace-nowrap bg-white px-2">

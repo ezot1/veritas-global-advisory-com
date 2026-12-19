@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { CONTINENTS } from "@/lib/article-rotation";
 import { ResearchGenerationError } from "@/lib/article-research";
 
 export const generateArticleNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ resume: z.boolean().default(false), topic: z.string().trim().max(1200).optional() }))
+  .inputValidator(z.object({ resume: z.boolean().default(false), topic: z.string().trim().max(1200).optional(), continent: z.enum(CONTINENTS).optional() }).refine((data) => !data.topic || !!data.continent, { message: "Choose a continent for the commissioned topic", path: ["continent"] }))
   .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     const { data: role } = await supabase
@@ -22,7 +23,7 @@ export const generateArticleNow = createServerFn({ method: "POST" })
     if (state.paused_reason && !data.resume) return { status: "paused" as const, reason: state.paused_reason };
     const { generateArticle } = await import("@/lib/article-generator.server");
     try {
-      return { status: "published" as const, ...await generateArticle(true, data.resume, data.topic) };
+      return { status: "published" as const, ...await generateArticle(true, data.resume, data.topic, data.continent) };
     } catch (error) {
       if (error instanceof ResearchGenerationError) return { status: "failed" as const, reason: error.message, code: error.code };
       throw error;

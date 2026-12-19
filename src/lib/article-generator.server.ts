@@ -2,7 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 import { ResearchGenerationError, parseResearchArticle, requireCompletedResearch, researchArticleResponseSchema, researchPrompt } from "./article-research";
-import { RECENT_ROTATION_LIMIT, selectBalancedFocus } from "./article-rotation";
+import { RECENT_ROTATION_LIMIT, REGIONAL_FOCUSES, selectBalancedFocus, type Continent } from "./article-rotation";
 
 export { REGIONAL_FOCUSES } from "./article-rotation";
 
@@ -20,7 +20,10 @@ function formatDate(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-export async function generateArticle(manual = true, resume = false, commissionedTopic?: string) {
+export async function generateArticle(manual = true, resume = false, commissionedTopic?: string, commissionedContinent?: Continent) {
+  const topic = commissionedTopic?.trim();
+  const commissionedPick = topic ? REGIONAL_FOCUSES.find((focus) => focus.continent === commissionedContinent) : undefined;
+  if (topic && !commissionedPick) throw new Error("Choose a continent for the commissioned topic before generating an article");
   const token = crypto.randomUUID();
   const { data: claimed, error } = await supabaseAdmin.rpc("claim_article_generation", { p_token: token, p_manual: manual, p_resume: resume });
   if (error) throw error;
@@ -34,12 +37,11 @@ export async function generateArticle(manual = true, resume = false, commissione
       .limit(RECENT_ROTATION_LIMIT);
     if (recentError) throw recentError;
 
-    const pick = selectBalancedFocus((recentRows ?? []).map((row) => ({
+    const pick = commissionedPick ?? selectBalancedFocus((recentRows ?? []).map((row) => ({
       continent: row.continent,
       publishedAt: row.created_at,
     })));
-    const topic = commissionedTopic?.trim();
-    const focus = topic ? `${pick.focus}. Commissioned topic: ${topic}` : pick.focus;
+    const focus = topic ? `the commissioned topic: ${topic}. Keep the analysis within ${pick.continent}; do not substitute the automatic rotation topic` : pick.focus;
     const response = await generateResponse({
       model: "openai/gpt-6-astra",
       input: researchPrompt(pick.continent, focus, new Date().toISOString().slice(0, 10)),

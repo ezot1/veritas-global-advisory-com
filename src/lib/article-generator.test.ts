@@ -44,7 +44,7 @@ describe("article pause recovery", () => {
       select: () => ({
         order: () => ({
           limit: () => Promise.resolve({
-            data: ["Africa", "Europe", "Asia", "South America", "Oceania"].map((continent) => ({ continent, created_at: "2026-12-01T00:00:00Z" })),
+            data: ["Africa", "Europe", "Asia", "North America", "South America"].map((continent) => ({ continent, created_at: "2026-12-01T00:00:00Z" })),
             error: null,
           }),
         }),
@@ -59,11 +59,24 @@ describe("article pause recovery", () => {
       ],
     });
 
-    await expect(generateArticle(true, true, topic)).resolves.toEqual(expect.objectContaining({ region: "Americas", title: article.title }));
+    await expect(generateArticle(true, true, topic, "North America")).resolves.toEqual(expect.objectContaining({ region: "Americas", title: article.title }));
     expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ input: expect.stringContaining(topic) }));
     expect(mocks.rpc).toHaveBeenCalledWith("complete_article_generation", expect.objectContaining({
-      p_article: expect.objectContaining({ region: "Americas", title: article.title }),
+      p_article: expect.objectContaining({ region: "Americas", continent: "North America", tag: "Americas Briefing", image_url: expect.stringContaining("1485738422979"), title: article.title }),
     }));
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ input: expect.stringContaining("developments in North America") }));
+    expect(mocks.generate.mock.calls[0]?.[0].input).not.toContain("developments in Oceania");
+  });
+  it("rejects a commissioned topic without geography before taking a lease or calling research", async () => {
+    await expect(generateArticle(true, true, "Religious extremism in the Americas")).rejects.toThrow("Choose a continent");
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.generate).not.toHaveBeenCalled();
+  });
+  it("ignores a leftover commissioned continent when the topic is blank", async () => {
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValue({ error: null });
+    mocks.generate.mockRejectedValue(new Error("Stop before publication"));
+    await expect(generateArticle(true, true, "  ", "North America")).rejects.toThrow("Stop before publication");
+    expect(mocks.generate).toHaveBeenCalledWith(expect.objectContaining({ input: expect.stringContaining("developments in Africa") }));
   });
   it("records the content-filter reason and never retries or publishes its incomplete output", async () => {
     mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValue({ error: null });
