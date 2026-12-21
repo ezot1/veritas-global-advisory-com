@@ -1,14 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
+import { ImageStrip } from "@/components/site/ImageStrip";
 
 export const Route = createFileRoute("/leadership")({
   head: () => ({
     meta: [
       { title: "Leadership | Veritas Global Advisory" },
-      { name: "description", content: "The board of directors, executive team, advisory council and regional divisions of Veritas Global Advisory." },
-      { property: "og:title", content: "Leadership | Veritas Global Advisory" },
-      { property: "og:description", content: "The board, executive team and advisory council of Veritas Global Advisory." },
+      { name: "description", content: "Board of directors, executive leadership, advisory council, and regional offices of Veritas Global Advisory." },
+      { property: "og:title", content: "Leadership - Veritas Global Advisory" },
+      { property: "og:description", content: "The board, executives, and senior fellows guiding Veritas Global Advisory across five regional divisions." },
       { property: "og:url", content: "https://veritasglobaladvisory.org/leadership" },
     ],
     links: [{ rel: "canonical", href: "https://veritasglobaladvisory.org/leadership" }],
@@ -36,50 +37,62 @@ const council = [
   { name: "Hon. P. Castillo", role: "Senior Fellow · Americas" },
 ];
 
-const divisions = ["Africa", "Asia-Pacific", "Europe", "Middle East", "Americas"];
-
 function LeadershipPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Leadership"
-        title="Who runs the firm."
-        intro="The board of directors, the executive team and the advisory council."
-      />
+      <PageHeader eyebrow="Leadership" title="The people shaping Veritas Global Advisory."
+        intro="A board of directors, an executive leadership team, and an advisory council of senior fellows and former diplomats." />
 
-      <Section eyebrow="Board of directors" title="Oversight.">
-        <People people={board} />
+      <Section eyebrow="Board of Directors" title="Governance and stewardship.">
+        <div className="grid md:grid-cols-3 gap-px bg-border">
+          {board.map((p) => <Profile key={p.name} {...p} />)}
+        </div>
       </Section>
 
-      <Section eyebrow="Executive team" title="Day-to-day management." className="border-t border-rule">
-        <People people={execs} />
+      <Section eyebrow="Executive Leadership" title="Operational direction." className="bg-[var(--secondary)]">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-px bg-border">
+          {execs.map((p) => <Profile key={p.name} {...p} />)}
+        </div>
       </Section>
 
-      <Section eyebrow="Advisory council" title="Fellows and regional advisers." className="border-t border-rule">
-        <People people={council} />
+      <Section eyebrow="Advisory Council" title="Senior fellows, scholars, and regional advisors.">
+        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-px bg-border">
+          {council.map((p) => <Profile key={p.name} {...p} />)}
+        </div>
       </Section>
 
-      <Section eyebrow="Regional divisions" title="How the work is organised." className="border-t border-rule">
-        <ul className="flex flex-wrap gap-x-8 gap-y-2 font-serif text-[1.3rem]">
-          {divisions.map((d) => <li key={d}>{d}</li>)}
-        </ul>
+      <Section eyebrow="Regional Offices" title="Five divisions. One firm." className="bg-[var(--secondary)]">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-px bg-border">
+          {["Africa Division", "Asia-Pacific Division", "Europe Division", "Middle East Division", "Americas Division"].map((d) => (
+            <div key={d} className="bg-background p-7">
+              <div className="font-semibold text-[var(--navy-deep)]">{d}</div>
+            </div>
+          ))}
+        </div>
       </Section>
+      <ImageStrip start={2} eyebrow="At Work" title="Our leadership in action." />
     </>
   );
 }
 
-function People({ people }: { people: { name: string; role: string; bio?: string }[] }) {
+function Profile({ name, role, bio }: { name: string; role: string; bio?: string }) {
+  const initials = name
+    .replace(/^(Sir|Dr\.|Prof\.|Ambassador|Hon\.)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
   return (
-    <ul className="border-b border-rule">
-      {people.map((p) => (
-        <li key={p.name} className="grid gap-x-8 gap-y-1 border-t border-rule py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div>
-            <h3 className="font-serif text-[1.35rem] leading-snug">{p.name}</h3>
-            <p className="dateline mt-1">{p.role}</p>
-          </div>
-          {p.bio && <p className="text-[15px] leading-relaxed text-ink-soft sm:pt-1">{p.bio}</p>}
-        </li>
-      ))}
-    </ul>
+    <div className="bg-background p-7 flex flex-col justify-between border-t-2 border-t-[var(--gold)]/70">
+      <div>
+        <div className="inline-grid place-items-center h-11 w-11 bg-[var(--navy-deep)] text-[var(--gold)] text-sm font-semibold tracking-wider mb-5">
+          {initials}
+        </div>
+        <div className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{role}</div>
+        <div className="mt-2 text-lg font-semibold text-[var(--navy-deep)]">{name}</div>
+        {bio && <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{bio}</p>}
+      </div>
+    </div>
   );
 }

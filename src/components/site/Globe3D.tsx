@@ -147,7 +147,7 @@ export function Globe3D({ markers = [] }: { markers?: GlobeMarker[] }) {
     const worldPos = new THREE.Vector3();
     let raf = 0;
     let last = performance.now();
-    const ANGULAR_VELOCITY = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.08; // rad/s - smooth, satellite-like drift
+    const ANGULAR_VELOCITY = 0.08; // rad/s - smooth, satellite-like drift
 
     const animate = () => {
       raf = requestAnimationFrame(animate);
@@ -269,14 +269,14 @@ export function Globe3D({ markers = [] }: { markers?: GlobeMarker[] }) {
   }, [markers]);
 
   return (
-    <div ref={mountRef} className="absolute inset-0 w-full h-full" aria-label="Globe with location markers">
+    <div ref={mountRef} className="absolute inset-0 w-full h-full" aria-label="Rotating 3D globe with office markers">
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+12px)] whitespace-nowrap bg-ink text-paper px-3 py-2 text-xs"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+12px)] whitespace-nowrap bg-[var(--navy-deep)] text-white px-3 py-2 text-xs uppercase tracking-[0.16em] shadow-lg"
           style={{ left: hover.x, top: hover.y }}
         >
-          <div className="font-semibold">{hover.marker.label}</div>
-          {hover.marker.description && <div className="mt-1 text-paper/80 text-[11px]">{hover.marker.description}</div>}
+          <div className="text-[var(--gold)] font-semibold">{hover.marker.label}</div>
+          {hover.marker.description && <div className="mt-1 normal-case tracking-normal text-white/75 text-[11px]">{hover.marker.description}</div>}
         </div>
       )}
     </div>

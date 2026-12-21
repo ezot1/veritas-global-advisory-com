@@ -1,20 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
+import { ImageStrip } from "@/components/site/ImageStrip";
 import { ApplyDialog, type ApplyJob } from "@/components/site/ApplyDialog";
 import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/careers")({
   head: () => ({
     meta: [
       { title: "Careers | Veritas Global Advisory" },
-      { name: "description", content: "Open roles at Veritas Global Advisory in research, risk advisory, policy, consulting, communications and operations." },
+      { name: "description", content: "Join Veritas Global Advisory. Open roles in research, political risk, governance, communications, and more." },
       { property: "og:title", content: "Careers | Veritas Global Advisory" },
-      { property: "og:description", content: "Open roles at Veritas Global Advisory in research, risk advisory, policy, consulting, communications and operations." },
+      { property: "og:description", content: "Join Veritas Global Advisory. Open roles in research, political risk, governance, communications, and more." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Careers | Veritas Global Advisory" },
-      { name: "twitter:description", content: "Open roles at Veritas Global Advisory in research, risk advisory, policy, consulting, communications and operations." },
+      { name: "twitter:description", content: "Join Veritas Global Advisory. Open roles in research, political risk, governance, communications, and more." },
     ],
   }),
   component: CareersPage,
@@ -49,46 +51,36 @@ function CareersPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Careers"
-        title="Open roles."
-        intro="Choose a role and apply with your CV. Applications go to the careers team."
-      />
-      <section className="py-10 md:py-14">
-        <div className="container-x">
-          <div className="grid gap-4 border-b border-ink pb-8 md:grid-cols-[1.4fr_1fr_1fr]">
-            <div>
-              <label htmlFor="careers-search" className="field-label">Search roles</label>
-              <input id="careers-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="For example: analyst" className="field" />
-            </div>
-            <div>
-              <label htmlFor="careers-dept" className="field-label">Department</label>
-              <select id="careers-dept" value={dept} onChange={(e) => setDept(e.target.value)} className="field">
-                {departments.map((d) => <option key={d}>{d}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="careers-region" className="field-label">Region</label>
-              <select id="careers-region" value={reg} onChange={(e) => setReg(e.target.value)} className="field">
-                {regions.map((d) => <option key={d}>{d}</option>)}
-              </select>
-            </div>
+      <PageHeader eyebrow="Careers" title="Work on questions that shape the world."
+        intro="Join our research, advisory, and operations teams across five regional divisions." />
+      <Section>
+        <div className="card-elevated p-6 mb-12 grid lg:grid-cols-[1.4fr_1fr_1fr] gap-4">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search positions..." aria-label="Search open positions" className="w-full h-12 pl-11 pr-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]" />
           </div>
-
-          <ul className="border-b border-rule">
-            {filtered.map((j) => (
-              <li key={j.title} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-t border-rule py-5 first:border-0">
-                <div className="min-w-0">
-                  <h2 className="font-serif text-[1.5rem] font-medium leading-snug">{j.title}</h2>
-                  <p className="dateline mt-1">{j.dept} <span aria-hidden="true">/</span> {j.region}</p>
-                </div>
-                <button onClick={() => setActive(j)} className="btn-ghost shrink-0 !px-5 !py-2.5">Apply</button>
-              </li>
-            ))}
-          </ul>
-          {filtered.length === 0 && <p className="py-16 text-center text-ink-soft">No roles match these filters.</p>}
+          <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label="Filter by department" className="h-12 px-4 border border-border bg-background text-sm">
+            {departments.map((d) => <option key={d}>{d}</option>)}
+          </select>
+          <select value={reg} onChange={(e) => setReg(e.target.value)} aria-label="Filter by region" className="h-12 px-4 border border-border bg-background text-sm">
+            {regions.map((d) => <option key={d}>{d}</option>)}
+          </select>
         </div>
-      </section>
+
+        <div className="space-y-px bg-border">
+          {filtered.map((j) => (
+            <div key={j.title} className="bg-background p-7 grid sm:grid-cols-[1fr_auto] gap-6 items-center hover:bg-[var(--secondary)] transition-colors">
+              <div>
+                <div className="text-[11px] uppercase tracking-[0.18em] text-[var(--gold)]">{j.dept} · {j.region}</div>
+                <h3 className="mt-2 text-xl font-semibold text-[var(--navy-deep)]">{j.title}</h3>
+              </div>
+              <button onClick={() => setActive(j)} className="btn-primary !text-xs !py-2.5 !px-5">Apply</button>
+            </div>
+          ))}
+          {filtered.length === 0 && <div className="bg-background py-20 text-center text-muted-foreground">No open positions match your filters.</div>}
+        </div>
+      </Section>
+      <ImageStrip start={3} eyebrow="Life at Veritas" title="A global team across five divisions." />
       <ApplyDialog job={active} onClose={() => setActive(null)} />
     </>
   );

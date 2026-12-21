@@ -78,22 +78,22 @@ export function ApplyDialog({ job, onClose }: { job: ApplyJob | null; onClose: (
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6 bg-ink/60" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-6 bg-[var(--navy-deep)]/70 backdrop-blur-sm" onClick={onClose}>
       <div
         className="relative bg-background w-full md:max-w-3xl max-h-[92vh] overflow-y-auto border border-border shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 bg-paper-deep text-ink border-b border-ink px-6 py-5 flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10 bg-[var(--navy-deep)] text-white px-6 py-5 flex items-start justify-between gap-4">
           <div>
-            <div className="dateline">Apply · {job.dept} · {job.region}</div>
+            <div className="text-[10px] uppercase tracking-[0.22em] text-[var(--gold)]">Apply · {job.dept} · {job.region}</div>
             <h3 className="mt-2 text-xl md:text-2xl font-semibold">{job.title}</h3>
           </div>
-          <button aria-label="Close" onClick={onClose} className="text-ink-soft hover:text-ink p-1"><X className="h-5 w-5" /></button>
+          <button aria-label="Close" onClick={onClose} className="text-white/80 hover:text-white p-1"><X className="h-5 w-5" /></button>
         </div>
 
         {submitted ? (
           <div className="p-10 text-center">
-            <h4 className="text-2xl font-semibold text-ink">Application received.</h4>
+            <h4 className="text-2xl font-semibold text-[var(--navy-deep)]">Application received.</h4>
             <p className="mt-3 text-muted-foreground max-w-md mx-auto">
               Thank you, {form.firstName || "candidate"}. Our talent team will review your submission and respond within 10 business days.
             </p>
@@ -152,7 +152,7 @@ export function ApplyDialog({ job, onClose }: { job: ApplyJob | null; onClose: (
                 type="file"
                 accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={(e) => setResume(e.target.files?.[0] ?? null)}
-                className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-ink file:text-paper file:text-xs file:uppercase file:tracking-[0.16em] file:cursor-pointer"
+                className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-[var(--navy-deep)] file:text-white file:text-xs file:uppercase file:tracking-[0.16em] file:cursor-pointer"
               />
               {resume && <div className="mt-2 text-xs text-muted-foreground">Selected: {resume.name}</div>}
             </Field>
@@ -161,7 +161,7 @@ export function ApplyDialog({ job, onClose }: { job: ApplyJob | null; onClose: (
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
-              <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
+              <button type="button" onClick={onClose} className="btn-ghost !text-[var(--navy-deep)]">Cancel</button>
               <button type="submit" disabled={sending} className="btn-primary disabled:opacity-60">
                 {sending ? "Submitting…" : "Submit application"}
               </button>
@@ -173,12 +173,12 @@ export function ApplyDialog({ job, onClose }: { job: ApplyJob | null; onClose: (
   );
 }
 
-const input = "w-full h-11 px-3 border border-border bg-background text-sm focus:outline-none focus:border-ink";
+const input = "w-full h-11 px-3 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]";
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{label}{required && <span className="text-oxblood"> *</span>}</span>
+      <span className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{label}{required && <span className="text-[var(--gold)]"> *</span>}</span>
       <div className="mt-1.5">{children}</div>
     </label>
   );

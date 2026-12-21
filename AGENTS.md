@@ -21,4 +21,4 @@
 - Admin email pictures reuse escaped message text and admin-authenticated on-demand Workspace reads by stored message ID; never render mail HTML or change correspondence, block local-network URLs and tracking pixels, and bound raster attachment previews with visibility and failed-load controls.
 
 - Automatic briefings follow a fixed circular continent order derived from the newest published non-commissioned briefing, so the order advances only on success and commissioned topics never shift it; admin schedule status comes from one server-only database summary.
-- Public pages use the paper, ink and oxblood tokens with text-led layouts and the shared map plate; legacy navy and gold tokens stay only for the logo and admin workspace. Motion is CSS-only, never hides content, and is disabled under prefers-reduced-motion.
+- Public pages keep the navy-and-gold, photo-led presentation; the paper/ink/oxblood research-publication redesign was rejected, so do not reintroduce it.

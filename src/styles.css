@@ -6,8 +6,7 @@
 
 /* ============================================================
    VERITAS GLOBAL ADVISORY | Design System
-   Research publication: warm paper, deep ink, restrained oxblood.
-   Legacy navy and gold tokens remain for the admin workspace and logo.
+   Deep Navy + Subtle Gold. Institutional, premium, editorial.
    ============================================================ */
 
 @theme inline {
@@ -19,9 +18,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, ui-serif, serif;
-  --font-display: "Newsreader", Georgia, ui-serif, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Source Serif 4", Georgia, ui-serif, serif;
+  --font-display: "Source Serif 4", Georgia, ui-serif, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -47,52 +45,63 @@
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-paper: var(--paper);
-  --color-paper-deep: var(--paper-deep);
-  --color-oxblood: var(--oxblood);
-  --color-rule: var(--rule);
 
-  --shadow-elegant: 0 30px 80px -30px color-mix(in oklab, var(--ink) 35%, transparent);
-  --shadow-card: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent);
+  --shadow-elegant: 0 30px 80px -30px color-mix(in oklab, var(--navy-deep) 35%, transparent);
+  --shadow-card: 0 1px 2px rgba(10,35,66,.04), 0 12px 32px -12px rgba(10,35,66,.10);
+  --gradient-navy: linear-gradient(135deg, oklch(0.22 0.06 260) 0%, oklch(0.16 0.05 258) 100%);
+  --gradient-gold: linear-gradient(135deg, oklch(0.78 0.13 85) 0%, oklch(0.68 0.14 75) 100%);
 }
 
 :root {
-  --radius: 0.125rem;
+  --radius: 0.25rem;
 
-  /* Publication palette */
-  --paper:      oklch(0.968 0.012 84);
-  --paper-deep: oklch(0.936 0.017 82);
-  --ink:        oklch(0.21 0.022 262);
-  --ink-soft:   oklch(0.4 0.018 262);
-  --oxblood:    oklch(0.37 0.115 22);
-  --rule:       color-mix(in oklab, var(--ink) 22%, transparent);
-
-  /* Legacy brand tokens (logo, admin workspace) */
-  --navy-deep: oklch(0.21 0.063 263);
-  --navy:      oklch(0.26 0.065 263);
-  --gold:      oklch(0.78 0.13 85);
+  /* Brand */
+  --navy-deep: oklch(0.21 0.063 263);   /* #0A2342 */
+  --navy:      oklch(0.26 0.065 263);   /* #13315C */
+  --gold:      oklch(0.78 0.13 85);     /* #D4AF37 */
   --gold-soft: oklch(0.86 0.09 88);
+  --ink:       oklch(0.23 0.04 260);    /* #1E293B */
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: oklch(0.985 0.007 84);
-  --card-foreground: var(--ink);
-  --popover: oklch(0.985 0.007 84);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: var(--paper-deep);
-  --secondary-foreground: var(--ink);
-  --muted: var(--paper-deep);
-  --muted-foreground: var(--ink-soft);
-  --accent: var(--paper-deep);
-  --accent-foreground: var(--ink);
-  --destructive: oklch(0.5 0.2 27);
+  /* Light theme (editorial) */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.063 263);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.063 263);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.063 263);
+  --primary: oklch(0.21 0.063 263);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0.005 260);   /* #F8FAFC */
+  --secondary-foreground: oklch(0.21 0.063 263);
+  --muted: oklch(0.97 0.005 260);
+  --muted-foreground: oklch(0.29 0.02 260);
+  --accent: oklch(0.78 0.13 85);        /* gold */
+  --accent-foreground: oklch(0.21 0.063 263);
+  --destructive: oklch(0.55 0.22 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: color-mix(in oklab, var(--ink) 16%, var(--paper));
-  --input: color-mix(in oklab, var(--ink) 28%, var(--paper));
-  --ring: var(--oxblood);
+  --border: oklch(0.91 0.012 258);      /* #E2E8F0 */
+  --input: oklch(0.91 0.012 258);
+  --ring: oklch(0.78 0.13 85);
+}
+
+.dark {
+  --background: oklch(0.18 0.05 263);
+  --foreground: oklch(0.98 0.003 260);
+  --card: oklch(0.22 0.058 263);
+  --card-foreground: oklch(0.98 0.003 260);
+  --popover: oklch(0.22 0.058 263);
+  --popover-foreground: oklch(0.98 0.003 260);
+  --primary: oklch(0.78 0.13 85);
+  --primary-foreground: oklch(0.18 0.05 263);
+  --secondary: oklch(0.26 0.06 263);
+  --secondary-foreground: oklch(0.98 0.003 260);
+  --muted: oklch(0.26 0.06 263);
+  --muted-foreground: oklch(0.72 0.02 260);
+  --accent: oklch(0.78 0.13 85);
+  --accent-foreground: oklch(0.18 0.05 263);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.78 0.13 85);
 }
 
 @layer base {
@@ -102,150 +111,69 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "ss01","cv11";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
   h1,h2,h3,h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.012em;
-    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-weight: 600;
   }
-  ::selection { background: color-mix(in oklab, var(--oxblood) 22%, transparent); }
-  :focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; }
   .text-balance { text-wrap: balance; }
   .text-pretty  { text-wrap: pretty; }
 }
 
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-14; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-6 lg:px-10; }
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.1em];
-    font-family: var(--font-mono);
-    color: var(--oxblood);
+    @apply inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground;
   }
-  .display-1 { @apply text-[2.6rem] sm:text-6xl lg:text-[4.6rem] font-medium leading-[1.02] tracking-tight; }
-  .display-2 { @apply text-[2rem] md:text-[2.75rem] font-medium leading-[1.08] tracking-tight; }
-  .display-3 { @apply text-2xl md:text-[1.75rem] font-medium leading-tight; }
-  .standfirst { @apply text-lg md:text-xl leading-relaxed; font-family: var(--font-serif); color: var(--ink-soft); }
-  .dateline { @apply text-[11px] uppercase tracking-[0.08em]; font-family: var(--font-mono); color: var(--ink-soft); }
-
+  .display-1 { @apply text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight; }
+  .display-2 { @apply text-4xl md:text-5xl font-semibold leading-[1.05] tracking-tight; }
+  .display-3 { @apply text-2xl md:text-3xl font-semibold leading-tight tracking-tight; }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium;
-    background: var(--ink);
-    color: var(--paper);
-    border: 1px solid var(--ink);
-    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-medium tracking-wide uppercase transition-all;
+    background: var(--navy-deep);
+    color: white;
+    border: 1px solid var(--navy-deep);
   }
-  .btn-primary:hover { background: var(--oxblood); border-color: var(--oxblood); color: var(--paper); }
+  .btn-primary:hover { background: var(--gold); border-color: var(--gold); color: var(--navy-deep); }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium;
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-medium tracking-wide uppercase transition-all;
     background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    transition: background-color .18s ease, color .18s ease;
+    color: currentColor;
+    border: 1px solid currentColor;
   }
-  .btn-ghost:hover { background: var(--ink); color: var(--paper); }
-
+  .btn-ghost:hover { background: var(--gold); border-color: var(--gold); color: var(--navy-deep); }
   .link-arrow {
-    @apply inline-flex items-center gap-2 text-sm font-medium;
-    color: var(--oxblood);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
+    @apply inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.14em] transition-colors;
+    color: var(--navy-deep);
   }
-  .link-arrow::after { content: "\2192"; display: inline-block; transition: transform .2s ease; }
-  .link-arrow:hover::after, a:hover .link-arrow::after { transform: translateX(4px); }
+  .link-arrow:hover { color: oklch(0.65 0.14 80); }
+  .link-arrow::after { content: "→"; transition: transform .2s ease; }
+  .link-arrow:hover::after { transform: translateX(4px); }
 
   .card-elevated {
-    @apply relative bg-card border border-border;
-    transition: border-color .2s ease;
+    @apply relative bg-card border border-border overflow-hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
   }
-  a.card-elevated:hover { border-color: var(--ink); }
-
-  .hairline { border-top: 1px solid var(--rule); }
-  .hairline-gold { border-top: 2px solid var(--oxblood); }
-  .rule-double { border-top: 3px double var(--ink); }
-
-  .field {
-    @apply w-full h-12 px-3 text-[15px];
-    background: var(--card);
-    border: 1px solid var(--input);
-    color: var(--ink);
+  a.card-elevated:hover {
+    box-shadow: var(--shadow-card);
+    border-color: color-mix(in oklab, var(--navy-deep) 35%, var(--border));
   }
-  textarea.field { @apply h-auto py-3; }
-  .field:focus { outline: 2px solid var(--oxblood); outline-offset: 1px; }
-  .field-label { @apply block mb-2 text-[13px] font-medium; color: var(--ink); }
+
+  .hairline { border-top: 1px solid var(--border); }
+  .hairline-gold { border-top: 2px solid var(--gold); }
 }
 
-/* Headline links: the underline is drawn from the left on hover or focus. */
-@utility story-link {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 0% 1px;
-  transition: background-size .28s ease, color .18s ease;
-  a:hover &, a:focus-visible &, &:hover, &:focus-visible { background-size: 100% 1px; }
-}
-
-/* Navigation links: short oxblood rule under the active or hovered item. */
-@utility nav-link {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: -6px;
-    height: 2px;
-    background: var(--oxblood);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .22s ease;
-  }
-  &:hover::after, &:focus-visible::after, &[data-status="active"]::after { transform: scaleX(1); }
-}
-
-/* Section headings keep a short rule; the class name predates the palette. */
+/* Static institutional gold rule under section headings */
 .underline-gold { position: relative; }
 .underline-gold::after {
   content: "";
   position: absolute;
   left: 0; bottom: -14px;
-  width: 48px; height: 2px;
-  background: var(--oxblood);
+  width: 56px; height: 2px;
+  background: var(--gold);
 }
 
-/* Map plates */
-.plate-disc { fill: var(--card); }
-.plate-edge { fill: none; stroke: var(--ink); stroke-width: 1; }
-.plate-graticule path { fill: none; stroke: var(--rule); stroke-width: 0.6; }
-.plate-land, .plate-land-far { fill: none; stroke-linecap: round; }
-.plate-land { stroke: var(--ink); stroke-width: 3.1; }
-.plate-land-far { stroke: color-mix(in oklab, var(--ink) 34%, var(--paper)); stroke-width: 2.4; }
-.plate-ring circle { fill: none; stroke: var(--oxblood); stroke-width: 1.2; stroke-dasharray: 2 5; }
-.plate-ring path { fill: none; stroke: var(--oxblood); stroke-width: 1.2; }
-.plate-ring { transform-box: view-box; transform-origin: 50% 50%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .plate-graticule path {
-    stroke-dasharray: 1;
-    animation: plate-draw 1.4s cubic-bezier(.3,.7,.2,1) both;
-  }
-  .plate-ring circle { animation: plate-turn 90s linear infinite; transform-box: view-box; transform-origin: 50% 50%; }
-  .menu-panel { animation: menu-open .22s ease both; }
-
-  ::view-transition-old(root) { animation: page-out .16s ease both; }
-  ::view-transition-new(root) { animation: page-in .26s ease both; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-}
-
-@keyframes plate-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes plate-turn { to { transform: rotate(360deg); } }
-@keyframes menu-open { from { transform: translateY(-6px); opacity: .6; } to { transform: none; opacity: 1; } }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-/* The header stays put while pages cross-fade beneath it. */
-.site-header { view-transition-name: site-header; }

@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
+import { ImageStrip } from "@/components/site/ImageStrip";
 import { useState } from "react";
 import { submitForm, uploadResume } from "@/lib/forms/submit";
 
 export const Route = createFileRoute("/talent")({
   head: () => ({
     meta: [
-      { title: "Talent network | Veritas Global Advisory" },
-      { name: "description", content: "Apply to the Veritas Global Advisory talent network, a register of researchers, analysts and practitioners available for project work." },
-      { property: "og:title", content: "Talent network | Veritas Global Advisory" },
-      { property: "og:description", content: "Apply to the Veritas register of researchers, analysts and practitioners available for project work." },
+      { title: "Global Talent Network | Veritas Global Advisory" },
+      { name: "description", content: "Join the Veritas Global Advisory expert network of researchers, policy analysts, economists, and practitioners worldwide." },
+      { property: "og:title", content: "Global Talent Network - Veritas Global Advisory" },
+      { property: "og:description", content: "Apply to a global network of researchers, analysts, economists, and practitioners shaping strategic advisory across five regions." },
       { property: "og:url", content: "https://veritasglobaladvisory.org/talent" },
     ],
     links: [{ rel: "canonical", href: "https://veritasglobaladvisory.org/talent" }],
@@ -66,22 +67,21 @@ function TalentPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Talent network"
-        title="Apply to work with us on projects."
-        intro="The network is a register of specialists we can call on for research and advisory work. Send your profile and CV, and the talent team will review it."
-      />
+      <PageHeader eyebrow="Global Talent Network" title="Join our international expert network."
+        intro="Veritas Global Advisory continuously seeks highly qualified professionals and specialists from diverse disciplines and geographic regions." />
 
-      <Section eyebrow="Who can apply" title="Fields we draw on.">
-        <ul className="grid gap-x-10 border-b border-rule font-serif text-[1.2rem] sm:grid-cols-2 lg:grid-cols-3">
+      <Section eyebrow="Expert Categories" title="Disciplines we recruit across continents.">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border">
           {categories.map((c) => (
-            <li key={c} className="border-t border-rule py-2.5">{c}</li>
+            <div key={c} className="bg-background p-6">
+              <div className="font-medium text-[var(--navy-deep)]">{c}</div>
+            </div>
           ))}
-        </ul>
+        </div>
       </Section>
 
-      <Section eyebrow="Application" title="Send your profile." className="border-t border-rule">
-        <form onSubmit={handleSubmit} className="grid max-w-3xl gap-6 sm:grid-cols-2">
+      <Section eyebrow="Application" title="Submit your profile." className="bg-[var(--secondary)]">
+        <form onSubmit={handleSubmit} className="card-elevated p-8 md:p-12 max-w-4xl grid sm:grid-cols-2 gap-6">
           <Field label="Full Name" name="name" required />
           <Field label="Country" name="country" required />
           <Field label="Email" name="email" type="email" required />
@@ -90,32 +90,33 @@ function TalentPage() {
           <Field label="Years of Experience" name="years" type="number" />
           <Field label="Languages Spoken" name="languages" className="sm:col-span-2" />
           <div className="sm:col-span-2">
-            <label htmlFor="talent-bio" className="field-label">Professional Biography</label>
-            <textarea id="talent-bio" name="bio" rows={5} maxLength={5000} className="field" />
+            <label htmlFor="talent-bio" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Professional Biography</label>
+            <textarea id="talent-bio" name="bio" rows={5} maxLength={5000} className="w-full px-4 py-3 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]" />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="talent-cv" className="field-label">CV / Resume (PDF or Word, max 10 MB)</label>
+            <label htmlFor="talent-cv" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">CV / Resume (PDF or Word, max 10 MB)</label>
             <input
               id="talent-cv"
               type="file"
               accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               onChange={(e) => setResume(e.target.files?.[0] ?? null)}
-              className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-ink file:text-paper file:text-xs file:cursor-pointer"
+              className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-[var(--navy-deep)] file:text-white file:text-xs file:uppercase file:tracking-[0.16em] file:cursor-pointer"
             />
             {resume && <div className="mt-2 text-xs text-muted-foreground">Selected: {resume.name}</div>}
           </div>
           <div className="sm:col-span-2 flex items-center justify-between gap-4 pt-4">
             {sent
-              ? <p className="text-ink font-medium">Thank you. Your application has been received.</p>
+              ? <p className="text-[var(--navy-deep)] font-medium">Thank you. Your application has been received.</p>
               : error
-                ? <p className="text-sm text-destructive">{error}</p>
-                : <span className="text-xs text-muted-foreground">The talent team reviews every application.</span>}
+                ? <p className="text-sm text-red-600">{error}</p>
+                : <span className="text-xs text-muted-foreground">All applications are reviewed by our talent team.</span>}
             <button type="submit" disabled={sending || sent} className="btn-primary disabled:opacity-60">
-              {sending ? "Submitting…" : sent ? "Sent" : "Submit application"}
+              {sending ? "Submitting…" : sent ? "Sent" : "Submit Application"}
             </button>
           </div>
         </form>
       </Section>
+      <ImageStrip start={4} eyebrow="The Network" title="Experts working across continents." />
     </>
   );
 }
@@ -124,8 +125,8 @@ function Field({ label, name, type = "text", required, className = "" }: { label
   const id = `talent-${name}`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="field-label">{label}{required && <span className="text-oxblood"> *</span>}</label>
-      <input id={id} name={name} type={type} required={required} className="field" />
+      <label htmlFor={id} className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">{label}{required && <span className="text-[var(--gold)]"> *</span>}</label>
+      <input id={id} name={name} type={type} required={required} className="w-full h-12 px-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]" />
     </div>
   );
 }

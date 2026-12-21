@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
-import { StoryItem } from "@/components/site/StoryList";
+import { ImageStrip } from "@/components/site/ImageStrip";
 import { useMemo, useState } from "react";
-import { LoaderCircle, RotateCw } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, LoaderCircle, RotateCw } from "lucide-react";
 import { articles as staticArticles } from "@/data/articles";
 import { listGeneratedArticles } from "@/lib/articles.functions";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,8 @@ export const Route = createFileRoute("/insights")({
   pendingMs: 300,
   pendingComponent: () => (
     <>
-      <PageHeader eyebrow="Research" title="The research archive."
-        intro="Briefings on politics, trade, security and governance, newest first. Filter by subject or region, or search the titles." />
+      <PageHeader eyebrow="Global Research" title="Research, analysis, and strategic foresight."
+        intro="Featured reports, country studies, and briefings from our analysts and senior fellows." />
       <Section>
         <div role="status" className="flex items-center gap-3 text-muted-foreground">
           <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" />
@@ -55,10 +55,10 @@ export const Route = createFileRoute("/insights")({
   ),
   head: () => ({
     meta: [
-      { title: "Research archive | Veritas Global Advisory" },
-      { name: "description", content: "The Veritas Global Advisory research archive: briefings on politics, trade, security and governance, newest first." },
-      { property: "og:title", content: "Research archive | Veritas Global Advisory" },
-      { property: "og:description", content: "Browse every published briefing by subject and region." },
+      { title: "Global Research | Veritas Global Advisory" },
+      { name: "description", content: "Research briefings and analysis from Veritas Global Advisory across global affairs, governance, business, and regional studies." },
+      { property: "og:title", content: "Global Research - Veritas Global Advisory" },
+      { property: "og:description", content: "Featured reports, country studies, and briefings from our editorial desks and network of senior fellows." },
       { property: "og:url", content: "https://veritasglobaladvisory.org/insights" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -111,50 +111,57 @@ function InsightsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Research" title="The research archive."
-        intro="Briefings on politics, trade, security and governance, newest first. Filter by subject or region, or search the titles." />
+      <PageHeader eyebrow="Global Research" title="Research, analysis, and strategic foresight."
+        intro="Featured reports, country studies, and briefings from our analysts and senior fellows." />
 
-      <section className="py-10 md:py-14">
-        <div className="container-x">
-        <div className="grid gap-4 border-b border-ink pb-8 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
-            <label htmlFor="research-search" className="field-label">Search titles</label>
+      <Section>
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-5 border-b border-border pb-6">
+          <p className="text-sm text-muted-foreground">Public research from Veritas Global Advisory</p>
+          <Button asChild variant="outline"><Link to="/sample-briefing">Read a sample briefing</Link></Button>
+        </div>
+        <div className="card-elevated p-6 mb-12 grid lg:grid-cols-[1.4fr_1fr_1fr] gap-4">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
-              id="research-search"
               value={q}
               onChange={(e) => { setQ(e.target.value); resetPageForFilter(); }}
-              placeholder="For example: lithium"
-              className="field"
+              placeholder="Search research, reports, regions..."
+              aria-label="Search research and briefings"
+              className="w-full h-12 pl-11 pr-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]"
             />
           </div>
-          <div>
-            <label htmlFor="research-category" className="field-label">Subject</label>
-            <select id="research-category" value={cat} onChange={(e) => { setCat(e.target.value); resetPageForFilter(); }} className="field">
-              {categories.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="research-region" className="field-label">Region</label>
-            <select id="research-region" value={reg} onChange={(e) => { setReg(e.target.value); resetPageForFilter(); }} className="field">
-              {regions.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-4 py-5">
-          <p className="dateline" aria-live="polite">{filtered.length} {filtered.length === 1 ? "briefing" : "briefings"}</p>
-          <Link to="/sample-briefing" className="link-arrow">Read a sample briefing</Link>
+          <select value={cat} onChange={(e) => { setCat(e.target.value); resetPageForFilter(); }} aria-label="Filter by category" className="h-12 px-4 border border-border bg-background text-sm">
+            {categories.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select value={reg} onChange={(e) => { setReg(e.target.value); resetPageForFilter(); }} aria-label="Filter by region" className="h-12 px-4 border border-border bg-background text-sm">
+            {regions.map((c) => <option key={c}>{c}</option>)}
+          </select>
         </div>
 
-        <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {paged.map((a, index) => (
-            <div key={a.slug} className={index === 0 && current === 1 ? "md:col-span-2" : ""}>
-              <StoryItem article={a} summary size={index === 0 && current === 1 ? "lg" : "md"} />
-            </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {paged.map((a) => (
+            <Link key={a.slug} to="/insights/$slug" params={{ slug: a.slug }} className="card-elevated block group">
+              <div className="aspect-[4/3] overflow-hidden">
+                <img src={a.img} alt="" loading="lazy" className="w-full h-full object-cover" />
+              </div>
+              <div className="p-7">
+                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <span className="text-[var(--gold)] font-semibold">{a.tag}</span>
+                  <span>·</span><span>{a.region}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-[var(--navy-deep)] line-clamp-3">{a.title}</h3>
+                <p className="mt-3 text-sm text-muted-foreground line-clamp-3">{a.summary}</p>
+                <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{a.author}</span><span>{a.date}</span>
+                </div>
+                <span className="link-arrow mt-5">Read briefing</span>
+              </div>
+            </Link>
           ))}
+          {filtered.length === 0 && (
+            <div className="col-span-full text-center py-20 text-muted-foreground">No research matches your filters.</div>
+          )}
         </div>
-        {filtered.length === 0 && (
-          <p className="py-16 text-center text-ink-soft">No briefings match these filters.</p>
-        )}
 
         {pageCount > 1 && (
           <nav aria-label="Research archive pagination" className="mt-14 flex flex-wrap items-center justify-center gap-3">
@@ -162,9 +169,9 @@ function InsightsPage() {
               type="button"
               onClick={() => goTo(current - 1)}
               disabled={current === 1}
-              className="inline-flex items-center gap-2 h-11 px-5 border border-rule text-sm text-ink disabled:opacity-40 disabled:cursor-not-allowed hover:border-ink transition-colors"
+              className="inline-flex items-center gap-2 h-11 px-5 border border-border text-sm uppercase tracking-[0.14em] text-[var(--navy-deep)] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--navy-deep)] transition-colors"
             >
-              <span aria-hidden="true">←</span> Newer
+              <ChevronLeft className="h-4 w-4" /> Newer
             </button>
             <div className="flex items-center gap-2">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
@@ -175,8 +182,8 @@ function InsightsPage() {
                   aria-current={p === current ? "page" : undefined}
                   className={`h-11 w-11 text-sm border transition-colors ${
                     p === current
-                      ? "border-ink bg-ink text-paper"
-                      : "border-rule text-ink hover:border-ink"
+                      ? "border-[var(--navy-deep)] bg-[var(--navy-deep)] text-white"
+                      : "border-border text-[var(--navy-deep)] hover:border-[var(--navy-deep)]"
                   }`}
                 >
                   {p}
@@ -187,19 +194,20 @@ function InsightsPage() {
               type="button"
               onClick={() => goTo(current + 1)}
               disabled={current === pageCount}
-              className="inline-flex items-center gap-2 h-11 px-5 border border-rule text-sm text-ink disabled:opacity-40 disabled:cursor-not-allowed hover:border-ink transition-colors"
+              className="inline-flex items-center gap-2 h-11 px-5 border border-border text-sm uppercase tracking-[0.14em] text-[var(--navy-deep)] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--navy-deep)] transition-colors"
             >
-              Older <span aria-hidden="true">→</span>
+              Older <ChevronRight className="h-4 w-4" />
             </button>
           </nav>
         )}
         {pageCount > 1 && (
-          <p className="dateline mt-4 text-center">
-            Page {current} of {pageCount}
+          <p className="mt-4 text-center text-xs uppercase tracking-[0.16em] text-muted-foreground">
+            Page {current} of {pageCount} · {filtered.length} briefings
           </p>
         )}
-        </div>
-      </section>
+      </Section>
+
+      <ImageStrip start={0} eyebrow="Editorial Desks" title="Where our research is produced." />
     </>
   );
 }

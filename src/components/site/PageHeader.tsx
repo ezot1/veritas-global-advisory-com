@@ -1,34 +1,52 @@
 import type { ReactNode } from "react";
+import heroWorld from "@/assets/hero-world.jpg";
 
-/** Page opening: label, serif headline and a standfirst set in a narrower column. */
 export function PageHeader({
   eyebrow,
   title,
   intro,
-  aside,
+  image = heroWorld,
+  imageAlt = "",
 }: {
   eyebrow: string;
   title: ReactNode;
   intro?: ReactNode;
-  aside?: ReactNode;
   variant?: "network" | "grid" | "orbit" | "meridian";
   image?: string;
   imageAlt?: string;
 }) {
   return (
-    <section className="border-b border-rule">
-      <div className="container-x grid gap-8 pb-12 pt-12 md:pb-16 md:pt-20 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-8">
-          <p className="eyebrow">{eyebrow}</p>
-          <h1 className="display-1 mt-5 text-balance">{title}</h1>
-        </div>
-        {(intro || aside) && (
-          <div className="self-end lg:col-span-4">
-            {intro && <p className="standfirst text-pretty">{intro}</p>}
-            {aside}
-          </div>
+    <section className="relative bg-[var(--navy-deep)] text-white overflow-hidden">
+      <div aria-hidden className="absolute inset-0">
+        <img
+          src={image}
+          alt={imageAlt}
+          className="h-full w-full object-cover"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, color-mix(in oklab, var(--navy-deep) 72%, transparent), color-mix(in oklab, var(--navy-deep) 88%, transparent))",
+          }}
+        />
+      </div>
+
+      <div className="container-x relative py-28 md:py-36">
+        <span className="eyebrow !text-[var(--gold)]">
+          {eyebrow}
+        </span>
+        <h1 className="display-1 mt-6 max-w-4xl text-balance">
+          {title}
+        </h1>
+        {intro && (
+          <p className="mt-8 max-w-2xl text-lg text-white/85 leading-relaxed">
+            {intro}
+          </p>
         )}
       </div>
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-[var(--gold)]/40" />
     </section>
   );
 }
+

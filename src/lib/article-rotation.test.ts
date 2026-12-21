@@ -94,14 +94,3 @@ describe("lead variety", () => {
     expect(leadStyleFor(LEAD_STYLES.length)).toBe(leadStyleFor(0));
   });
 });
-
-describe("display helpers", () => {
-  it("drops a repeated firm name from titles and summaries without touching other text", async () => {
-    const { displayTitle, displaySummary } = await import("./region-plate");
-    expect(displayTitle("Veritas Global Advisory | Can Lobito Deliver?")).toBe("Can Lobito Deliver?");
-    expect(displayTitle("Veritas Global Advisory: Can EU Gas Storage Hedge?")).toBe("Can EU Gas Storage Hedge?");
-    expect(displayTitle("The Lithium Test")).toBe("The Lithium Test");
-    expect(displaySummary("Veritas Global Advisory | December 21, 2026. North America should act.")).toBe("North America should act.");
-    expect(displaySummary("Veritas Global Advisory advises clients.")).toBe("Veritas Global Advisory advises clients.");
-  });
-});

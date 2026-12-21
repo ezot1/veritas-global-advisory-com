@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { articles } from "@/data/articles";
-import { RegionPlate } from "@/components/site/RegionPlate";
+import { Button } from "@/components/ui/button";
 import { ArticleBody } from "@/components/site/ArticleBody";
 
 const sample = articles.find((article) => article.slug === "nearshoring-mexico-vs-vietnam-comparison");
@@ -25,46 +26,42 @@ function SampleBriefingPage() {
 
   return (
     <>
-      <header className="border-b border-ink">
-        <div className="container-x grid gap-10 pb-12 pt-8 md:pt-12 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-8">
-            <Link to="/insights" className="dateline block w-fit underline underline-offset-4 hover:text-oxblood">← Research archive</Link>
-            <p className="eyebrow mt-8 flex">Sample briefing</p>
-            <h1 className="mt-4 font-serif text-[2.3rem] font-medium leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-[3.6rem]">{sample.title}</h1>
-            <p className="standfirst mt-6 max-w-3xl text-pretty">{sample.summary}</p>
-            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-rule pt-4 text-[15px]">
-              <div><dt className="dateline">Published</dt><dd className="mt-1">{sample.date}</dd></div>
-              <div><dt className="dateline">Region</dt><dd className="mt-1">{sample.region}</dd></div>
-              <div><dt className="dateline">Category</dt><dd className="mt-1">{sample.tag}</dd></div>
-            </dl>
-          </div>
-          <div className="hidden lg:col-span-4 lg:block">
-            <RegionPlate region={sample.region} />
-          </div>
+      <header className="bg-navy-deep text-primary-foreground">
+        <div className="container-x py-16 md:py-24">
+          <Button asChild variant="link" className="h-auto p-0 text-gold">
+            <Link to="/insights"><ArrowLeft /> Research archive</Link>
+          </Button>
+          <p className="mt-10 text-sm font-medium uppercase text-gold">Veritas Global Advisory · Sample briefing</p>
+          <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight md:text-5xl">{sample.title}</h1>
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed">{sample.summary}</p>
+          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-gold/40 pt-6 text-sm">
+            <div><dt className="text-gold">Published</dt><dd className="mt-1">{sample.date}</dd></div>
+            <div><dt className="text-gold">Region</dt><dd className="mt-1">{sample.region}</dd></div>
+            <div><dt className="text-gold">Category</dt><dd className="mt-1">{sample.tag}</dd></div>
+          </dl>
         </div>
       </header>
 
-      <div className="container-x grid gap-14 py-12 md:py-16 lg:grid-cols-12">
-        <article className="min-w-0 lg:col-span-8">
-          <div className="max-w-[44rem]">
-            <p className="mb-10 border-l-2 border-oxblood pl-5 text-[15px] leading-relaxed text-ink-soft">
-              Public research sample. This is an existing published briefing, not a commissioned client report or a claim of client results. Original byline: {sample.author}.
-            </p>
-            <h2 className="mb-6 text-2xl font-medium">The briefing</h2>
-            <ArticleBody body={sample.body} />
-          </div>
+      <div className="container-x grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <article className="min-w-0 max-w-3xl">
+          <p className="mb-8 border-l-2 border-gold pl-5 text-sm leading-relaxed text-muted-foreground">
+            Public research sample. This is an existing published briefing, not a commissioned client report or a claim of client results. Original byline: {sample.author}.
+          </p>
+          <img src={sample.img} alt="Mexico and Vietnam nearshoring research illustration" className="mb-10 aspect-video w-full object-cover" />
+          <h2 className="mb-6 text-2xl font-semibold">The briefing</h2>
+          <ArticleBody body={sample.body} />
         </article>
-        <aside className="lg:col-span-4">
-          <div className="space-y-8 border-t border-ink pt-4 lg:sticky lg:top-36">
-            <div>
-              <h2 className="eyebrow">Publication details</h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">Reproduced from the public Veritas research archive. The original publication date and byline are retained.</p>
-              <Link to="/insights/$slug" params={{ slug: sample.slug }} className="link-arrow mt-4">Original publication</Link>
-            </div>
-            <div className="border-t border-rule pt-6">
-              <h2 className="eyebrow">Discuss a research brief</h2>
-              <Link to="/contact" className="btn-ghost mt-4">Contact Veritas</Link>
-            </div>
+        <aside className="space-y-8 border-t border-border pt-8 lg:border-t-0 lg:pt-0">
+          <div>
+            <h2 className="text-lg font-semibold">Publication details</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Reproduced from the public Veritas research archive. The original publication date and byline are retained.</p>
+            <Button asChild variant="link" className="mt-4 h-auto whitespace-normal p-0 text-left">
+              <Link to="/insights/$slug" params={{ slug: sample.slug }}>Original publication <ArrowUpRight /></Link>
+            </Button>
+          </div>
+          <div className="border-t border-border pt-6">
+            <h2 className="text-lg font-semibold">Discuss a research brief</h2>
+            <Button asChild variant="outline" className="mt-4"><Link to="/contact">Contact Veritas <ArrowUpRight /></Link></Button>
           </div>
         </aside>
       </div>

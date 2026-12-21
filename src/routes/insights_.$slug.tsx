@@ -4,8 +4,6 @@ import { findArticle, articles } from "@/data/articles";
 import { listGeneratedArticles } from "@/lib/articles.functions";
 import { ShareButtons } from "@/components/site/ShareButtons";
 import { ArticleBody } from "@/components/site/ArticleBody";
-import { RegionPlate } from "@/components/site/RegionPlate";
-import { displaySummary, displayTitle } from "@/lib/region-plate";
 
 export const Route = createFileRoute("/insights_/$slug")({
   loader: async ({ params }) => {
@@ -32,7 +30,7 @@ export const Route = createFileRoute("/insights_/$slug")({
           { property: "article:author", content: loaderData.article.author },
           { property: "article:published_time", content: loaderData.article.date },
         ]
-      : [{ title: "Briefing | Veritas Global Advisory" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Insight | Veritas Global Advisory" }],
     links: loaderData
       ? [{ rel: "canonical", href: `https://veritasglobaladvisory.org/insights/${params.slug}` }]
       : [],
@@ -63,7 +61,7 @@ export const Route = createFileRoute("/insights_/$slug")({
     <Section>
       <h1 className="display-2">Article not found</h1>
       <p className="mt-4 text-muted-foreground">The briefing you requested is unavailable.</p>
-      <Link to="/insights" className="link-arrow mt-8">Back to the research archive</Link>
+      <Link to="/insights" className="link-arrow mt-8 inline-flex">Back to insights</Link>
     </Section>
   ),
   errorComponent: ({ reset }) => (
@@ -83,45 +81,47 @@ function ArticlePage() {
 
   return (
     <>
-      <header className="border-b border-ink">
-        <div className="container-x grid gap-10 pb-12 pt-8 md:pt-12 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-8">
-            <Link to="/insights" className="dateline block w-fit underline underline-offset-4 hover:text-oxblood">← Research archive</Link>
-            <p className="eyebrow mt-8 flex">{article.tag} <span aria-hidden="true">/</span> {article.region}</p>
-            <h1 className="mt-4 font-serif text-[2.3rem] font-medium leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-[3.6rem]">{displayTitle(article.title)}</h1>
-            <p className="standfirst mt-6 max-w-3xl text-pretty">{displaySummary(article.summary)}</p>
-            <p className="dateline mt-8 border-t border-rule pt-4">
-              By {article.author} <span aria-hidden="true">/</span> <time>{article.date}</time> <span aria-hidden="true">/</span> {readTime} min read
-            </p>
+      <header className="bg-[var(--navy-deep)] text-white">
+        <div className="container-x pt-20 pb-14 md:pt-28 md:pb-20">
+          <Link to="/insights" className="text-[11px] uppercase tracking-[0.22em] text-[var(--gold)] hover:text-white">← Back to research</Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-white/70">
+            <span className="text-[var(--gold)] font-semibold">{article.tag}</span>
+            <span>·</span><span>{article.region}</span>
+            <span>·</span><span>{article.date}</span>
+            <span>·</span><span>{readTime} min read</span>
           </div>
-          <div className="hidden lg:col-span-4 lg:block">
-            <RegionPlate region={article.region} continent={article.continent} />
-          </div>
+          <h1 className="display-1 mt-6 max-w-4xl text-balance">{article.title}</h1>
+          <p className="mt-6 max-w-3xl text-lg text-white/80 leading-relaxed">{article.summary}</p>
+          <p className="mt-8 text-xs uppercase tracking-[0.2em] text-white/55">By {article.author} · Veritas Research</p>
         </div>
       </header>
 
-      <div className="container-x grid gap-14 py-12 md:py-16 lg:grid-cols-12">
-        <article className="min-w-0 lg:col-span-8">
-          <div className="max-w-[44rem]">
-            <ArticleBody body={article.body} />
-            <div className="mt-12 border-t border-rule pt-6">
-              <ShareButtons title={article.title} summary={article.summary} slug={article.slug} />
-            </div>
-            <p className="mt-8 text-sm leading-relaxed text-ink-soft">
-              Published by Veritas Global Advisory. The views are those of the authors and are not investment advice.
-            </p>
+      <div className="container-x py-16 md:py-20 grid lg:grid-cols-[1fr_280px] gap-14">
+        <article className="max-w-3xl">
+          <div className="aspect-[16/9] overflow-hidden mb-10 border border-border">
+            <img src={article.img} alt="" className="w-full h-full object-cover" loading="lazy" />
           </div>
+          <div className="mb-8 pb-8 border-b border-border">
+            <ShareButtons title={article.title} summary={article.summary} slug={article.slug} />
+          </div>
+          <ArticleBody body={article.body} />
+          <div className="mt-12 pt-8 border-t border-border">
+            <ShareButtons title={article.title} summary={article.summary} slug={article.slug} />
+          </div>
+          <p className="text-sm text-muted-foreground mt-8">
+            This research briefing is published by Veritas Global Advisory's editorial desks. Views expressed are those of the authors and do not constitute investment advice.
+          </p>
         </article>
 
-        <aside className="lg:col-span-4">
-          <div className="border-t border-ink pt-4 lg:sticky lg:top-36">
-            <h2 className="eyebrow mb-2">More research</h2>
-            <ul>
+        <aside className="space-y-10">
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.22em] text-[var(--gold)] mb-4">Related research</h4>
+            <ul className="space-y-5">
               {related.map((r) => (
-                <li key={r.slug} className="border-b border-rule py-4">
-                  <p className="dateline">{r.date}</p>
-                  <Link to="/insights/$slug" params={{ slug: r.slug }} className="mt-1 block font-serif text-[1.15rem] leading-snug hover:text-oxblood">
-                    <span className="story-link">{r.title}</span>
+                <li key={r.slug}>
+                  <Link to="/insights/$slug" params={{ slug: r.slug }} className="block group">
+                    <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--gold)]">{r.tag}</div>
+                    <div className="mt-1 text-sm font-semibold leading-snug text-[var(--navy-deep)] group-hover:underline">{r.title}</div>
                   </Link>
                 </li>
               ))}

@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LanguageBar } from "./LanguageBar";
 import { BrandLockup } from "./Logo";
 
+
 const nav = [
-  { to: "/insights", label: "Research" },
+  { to: "/about", label: "Who We Are" },
   { to: "/services", label: "Services" },
-  { to: "/about", label: "About" },
+  { to: "/insights", label: "Research" },
+  { to: "/talent", label: "Global Talent" },
   { to: "/leadership", label: "Leadership" },
-  { to: "/talent", label: "Talent network" },
   { to: "/careers", label: "Careers" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -48,67 +50,72 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="site-header sticky top-0 z-50 bg-background/95 backdrop-blur-sm">
-      <div className="border-b border-rule">
-        <div className="container-x flex h-9 items-center justify-between gap-4">
-          <p className="dateline truncate">Research and advisory <span aria-hidden="true">/</span> Miami, Florida</p>
-          <div className="flex items-center gap-4">
-            {isAdmin && (
-              <Link to="/admin" className="dateline underline underline-offset-4 hover:text-oxblood">
-                Inbox
-              </Link>
-            )}
-            <LanguageBar />
-          </div>
+    <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
+      <div className="container-x flex items-center justify-between gap-3 h-20">
+        <BrandLockup onClick={() => setOpen(false)} />
+
+        <nav className="hidden lg:flex items-center gap-7">
+          {nav.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              className="text-[13px] font-medium tracking-wide text-foreground hover:text-[var(--navy-deep)] transition-colors"
+              activeProps={{ className: "text-[var(--navy-deep)] font-semibold" }}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-5">
+          <LanguageBar />
+          {isAdmin && (
+            <Link to="/admin" className="text-[11px] uppercase tracking-[0.18em] text-[var(--gold)] hover:text-[var(--navy-deep)]">
+              Inbox
+            </Link>
+          )}
+
+          <Link to="/contact" className="btn-primary !py-2.5 !px-5 !text-xs">Engage Us</Link>
         </div>
-      </div>
 
-      <div className="border-b border-ink">
-        <div className="container-x flex h-[4.25rem] items-center justify-between gap-6">
-          <BrandLockup onClick={() => setOpen(false)} />
-
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-            {nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                className="nav-link text-[14px] font-medium text-ink"
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-
+        <div className="flex items-center gap-3 lg:hidden">
+          <LanguageBar compact />
           <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            className="-mr-2 px-2 py-2 text-[13px] font-medium uppercase tracking-[0.08em] text-ink lg:hidden"
+            aria-label="Toggle menu"
+            className="p-2 -mr-2"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? "Close" : "Menu"}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Main" className="menu-panel border-b border-ink bg-background lg:hidden">
-          <ul className="container-x py-2">
+        <div className="lg:hidden border-t border-border bg-background">
+          <div className="container-x py-4 flex flex-col">
             {nav.map((n) => (
-              <li key={n.to} className="border-b border-rule last:border-0">
-                <Link
-                  to={n.to}
-                  onClick={() => setOpen(false)}
-                  className="flex items-baseline justify-between py-3.5 font-serif text-[1.35rem] leading-tight text-ink"
-                  activeProps={{ className: "text-oxblood" }}
-                >
-                  {n.label}
-                  <span aria-hidden="true" className="font-sans text-sm text-ink-soft">→</span>
-                </Link>
-              </li>
+              <Link
+                key={n.to}
+                to={n.to}
+                onClick={() => setOpen(false)}
+                className="py-3 text-sm font-medium border-b border-border/60 last:border-0"
+              >
+                {n.label}
+              </Link>
             ))}
-          </ul>
-        </nav>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="py-3 text-[11px] uppercase tracking-[0.18em] text-[var(--gold)] border-b border-border/60"
+              >
+                Inbox
+              </Link>
+            )}
+
+            <Link to="/contact" onClick={() => setOpen(false)} className="btn-primary mt-4 !w-full">Engage Us</Link>
+          </div>
+        </div>
       )}
     </header>
   );
