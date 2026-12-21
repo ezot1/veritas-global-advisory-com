@@ -29,3 +29,18 @@ export const generateArticleNow = createServerFn({ method: "POST" })
       throw error;
     }
   });
+
+export const getArticleSchedule = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { data: role } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!role) throw new Error("Admin access required");
+    const { readArticleSchedule } = await import("@/lib/article-generator.server");
+    return readArticleSchedule();
+  });

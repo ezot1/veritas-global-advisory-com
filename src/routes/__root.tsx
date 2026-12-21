@@ -24,9 +24,12 @@ function NotFoundComponent() {
           <span className="eyebrow">Error 404</span>
           <h1 className="display-2 mt-5">Page not found</h1>
           <p className="mt-4 text-muted-foreground">
-            The page you're looking for has moved or never existed.
+            This address does not match a page on the site. It may have moved.
           </p>
-          <Link to="/" className="btn-primary mt-8">Return Home</Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/" className="btn-primary">Go to the homepage</Link>
+            <Link to="/insights" className="btn-ghost">Browse research</Link>
+          </div>
         </div>
       </div>
       <SiteFooter />
@@ -64,19 +67,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "3W66KALsx55-F4K1Xjh6gy7VDu-r7dmBik4_t-aXUmI" },
-      { title: "Veritas Global Advisory | Strategic Intelligence" },
+      { title: "Veritas Global Advisory | Research and advisory" },
       {
         name: "description",
         content:
-          "International consulting, research, and advisory firm delivering strategic intelligence, political risk analysis, and governance advisory across continents.",
+          "Veritas Global Advisory is a consulting, research and advisory firm based in Miami. Read sourced briefings on politics, trade, security and governance.",
       },
       { name: "author", content: "Veritas Global Advisory" },
-      { property: "og:title", content: "Veritas Global Advisory | Strategic Intelligence" },
-      { property: "og:description", content: "Veritas Global Advisory is an international consulting and advisory firm providing strategic intelligence, research, and global solutions." },
+      { property: "og:title", content: "Veritas Global Advisory | Research and advisory" },
+      { property: "og:description", content: "Sourced research briefings and advisory work on politics, trade, security and governance, from a firm based in Miami." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Veritas Global Advisory | Strategic Intelligence" },
-      { name: "twitter:description", content: "Veritas Global Advisory is an international consulting and advisory firm providing strategic intelligence, research, and global solutions." },
+      { name: "twitter:title", content: "Veritas Global Advisory | Research and advisory" },
+      { name: "twitter:description", content: "Sourced research briefings and advisory work on politics, trade, security and governance, from a firm based in Miami." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3dfd51f1-c7bc-4b9c-8c93-1b81834a9127/id-preview-bed15bdc--18aef884-42a4-462a-8a37-0da9db485681.lovable.app-1781689847790.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3dfd51f1-c7bc-4b9c-8c93-1b81834a9127/id-preview-bed15bdc--18aef884-42a4-462a-8a37-0da9db485681.lovable.app-1781689847790.png" },
     ],
@@ -88,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap",
       },
     ],
     scripts: [
@@ -100,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           name: "Veritas Global Advisory",
           url: "https://veritasglobaladvisory.org",
           logo: "https://veritasglobaladvisory.org/favicon.png",
-          description: "International consulting and advisory firm providing strategic intelligence, research, and governance advisory.",
+          description: "Consulting, research and advisory firm based in Miami, Florida.",
           sameAs: [],
         }),
       },

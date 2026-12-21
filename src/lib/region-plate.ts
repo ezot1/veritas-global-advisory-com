@@ -73,9 +73,11 @@ export function plateGeometry(view: PlateView): PlateGeometry {
   const limit = Math.cos(view.radius * RAD);
   LAND_ROWS.forEach((row, r) => {
     const lat = 90 - LAND_STEP / 2 - r * LAND_STEP;
+    // Meridians converge towards the poles, so keep fewer columns there.
+    const stride = Math.max(1, Math.round(1 / Math.cos(lat * RAD)));
     for (let c = 0; c < row.length * 4; c += 1) {
       const nibble = parseInt(row[c >> 2] ?? "0", 16);
-      if (!(nibble & (8 >> (c & 3)))) continue;
+      if (c % stride !== 0 || !(nibble & (8 >> (c & 3)))) continue;
       const lon = -180 + LAND_STEP / 2 + c * LAND_STEP;
       const p = project(lat, lon, view);
       if (p.depth <= 0.05) continue;
@@ -107,4 +109,9 @@ export function plateGeometry(view: PlateView): PlateGeometry {
 /** Stored titles sometimes repeat the firm name; drop it for display only. */
 export function displayTitle(title: string) {
   return title.replace(/^\s*Veritas Global Advisory\s*[|:\-\u2013\u2014]\s*/i, "");
+}
+
+/** Stored summaries sometimes open with the firm name and a date; drop that for display only. */
+export function displaySummary(summary: string) {
+  return summary.replace(/^\s*Veritas Global Advisory\s*[|:]\s*(?:[A-Z][a-z]+ \d{1,2}, \d{4}\.?\s*)?/, "");
 }

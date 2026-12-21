@@ -67,3 +67,21 @@ it("never accepts a refusal even on a completed response", () => {
   expect(() => requireCompletedResearch("completed", undefined, true)).toThrow("declined this request");
   expect(() => requireCompletedResearch("completed", undefined, false)).not.toThrow();
 });
+
+describe("briefing writing instructions", () => {
+  it("asks for concrete, named and varied reporting without formulaic phrasing", () => {
+    const prompt = researchPrompt("Europe", "energy resilience", "2026-12-21", { leadStyle: "one figure, what it measures and why it moved", recentTitles: ["Navigating the New Order"] });
+    expect(prompt).toContain("Open the first paragraph with one figure");
+    expect(prompt).toContain("Name the source in the sentence itself");
+    expect(prompt).toContain("Do not write formulaic prose");
+    expect(prompt).toContain('"Navigating the New Order"');
+    expect(prompt).toContain("must not include the firm's name");
+    expect(prompt).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("keeps the source and citation rules when no options are given", () => {
+    const prompt = researchPrompt("Africa", "trade", "2026-12-21");
+    expect(prompt).toContain("Use only source URLs actually returned by web research");
+    expect(prompt).not.toContain("Recent Veritas titles");
+  });
+});

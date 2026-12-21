@@ -87,3 +87,80 @@ describe("article pause recovery", () => {
     expect(mocks.rpc).not.toHaveBeenCalledWith("complete_article_generation", expect.anything());
   });
 });
+
+describe("circular rotation in the generator", () => {
+  const urls = [1, 2, 3, 4].map((index) => `https://example.org/official-document-${index}`);
+  const article = {
+    title: "Brussels Sets a Storage Target It May Not Be Able to Fund",
+    summary: "A sourced assessment of a specific European policy decision, the institutions responsible, the amounts involved and the next dated event that will decide its effect.",
+    body: Array.from({ length: 10 }, (_, index) => `Paragraph ${index + 1} sets out a named institution, a dated decision and an amount, with independent analysis of what it changes and a numbered citation [${(index % 4) + 1}].`),
+    sources: urls.map((url, index) => ({ title: `Official document ${index + 1} from a public institution`, url })),
+  };
+  const completed = () => ({
+    status: "completed",
+    output: [
+      { type: "web_search_call", action: { type: "search", sources: urls.map((url) => ({ url })) } },
+      { type: "message", content: [{ type: "output_text", text: JSON.stringify(article), annotations: [] }] },
+    ],
+  });
+  const history = (rows: Array<{ continent: string; commissioned?: boolean; title?: string }>) => {
+    mocks.from.mockReturnValue({
+      select: () => ({ order: () => ({ limit: () => Promise.resolve({ data: rows.map((row) => ({ commissioned: false, title: "Earlier briefing", ...row })), error: null, count: rows.length }) }) }),
+    });
+  };
+  beforeEach(() => vi.clearAllMocks());
+
+  it("publishes the continent after the last successful one and records it as automatic", async () => {
+    history([{ continent: "Africa", title: "Can a Mineral Railway Deliver Integration" }]);
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValueOnce({ data: true, error: null });
+    mocks.generate.mockResolvedValue(completed());
+    await expect(generateArticle(false)).resolves.toEqual(expect.objectContaining({ continent: "Europe", region: "Europe" }));
+    const prompt = mocks.generate.mock.calls[0]?.[0].input as string;
+    expect(prompt).toContain("developments in Europe");
+    expect(prompt).toContain("Can a Mineral Railway Deliver Integration");
+    expect(mocks.rpc).toHaveBeenCalledWith("complete_article_generation", expect.objectContaining({ p_article: expect.objectContaining({ continent: "Europe", commissioned: false }) }));
+  });
+
+  it("wraps from Oceania to Africa", async () => {
+    history([{ continent: "Oceania" }]);
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValueOnce({ data: true, error: null });
+    mocks.generate.mockResolvedValue(completed());
+    await expect(generateArticle(false)).resolves.toEqual(expect.objectContaining({ continent: "Africa" }));
+  });
+
+  it("retries the same continent after a failure instead of skipping it", async () => {
+    history([{ continent: "Europe" }]);
+    mocks.rpc.mockResolvedValue({ data: 0, error: null });
+    mocks.generate.mockRejectedValueOnce(new Error("Provider unavailable")).mockResolvedValueOnce({ status: "incomplete", incomplete_details: { reason: "max_output_tokens" }, output: [] });
+    await expect(generateArticle(true, true)).rejects.toThrow("Provider unavailable");
+    await expect(generateArticle(true, true)).rejects.toThrow("unfinished");
+    for (const call of mocks.generate.mock.calls) expect(call[0].input).toContain("developments in Asia");
+    expect(mocks.rpc).not.toHaveBeenCalledWith("complete_article_generation", expect.anything());
+    expect(mocks.rpc).toHaveBeenCalledWith("fail_article_generation", expect.anything());
+  });
+
+  it("marks a commissioned briefing so it does not move the automatic order", async () => {
+    history([{ continent: "Africa" }]);
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValueOnce({ data: true, error: null });
+    mocks.generate.mockResolvedValue(completed());
+    await generateArticle(true, false, "A named port concession and its financing", "South America");
+    expect(mocks.rpc).toHaveBeenCalledWith("complete_article_generation", expect.objectContaining({ p_article: expect.objectContaining({ continent: "South America", commissioned: true }) }));
+  });
+
+  it("does not call the provider when another run holds the lease or the briefing is not yet due", async () => {
+    history([{ continent: "Africa" }]);
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    await expect(generateArticle(false)).rejects.toThrow("already running");
+    await expect(generateArticle(true)).rejects.toThrow("already running");
+    expect(mocks.generate).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it("reports a lost lease instead of a second publication", async () => {
+    history([{ continent: "Africa" }]);
+    mocks.rpc.mockResolvedValueOnce({ data: 0, error: null }).mockResolvedValueOnce({ data: false, error: null }).mockResolvedValue({ error: null });
+    mocks.generate.mockResolvedValue(completed());
+    await expect(generateArticle(false)).rejects.toThrow("lock was lost");
+    expect(mocks.rpc.mock.calls.filter((call) => call[0] === "complete_article_generation")).toHaveLength(1);
+  });
+});

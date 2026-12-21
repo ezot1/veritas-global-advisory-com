@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Section } from "@/components/site/Section";
-import { ImageStrip } from "@/components/site/ImageStrip";
 import { useRef, useState } from "react";
 import { submitForm, uploadAttachment } from "@/lib/forms/submit";
 import {
@@ -15,13 +14,13 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact | Veritas Global Advisory" },
-      { name: "description", content: "Contact Veritas Global Advisory. Headquarters in Miami, Florida, USA. Reach our research, consulting, careers, and media teams." },
+      { name: "description", content: "Send an inquiry to Veritas Global Advisory or email the general, business, research, careers or media team. Headquarters in Miami, Florida." },
       { property: "og:title", content: "Contact | Veritas Global Advisory" },
-      { property: "og:description", content: "Contact Veritas Global Advisory. Headquarters in Miami, Florida, USA. Reach our research, consulting, careers, and media teams." },
+      { property: "og:description", content: "Send an inquiry to Veritas Global Advisory or email the general, business, research, careers or media team. Headquarters in Miami, Florida." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Contact | Veritas Global Advisory" },
-      { name: "twitter:description", content: "Contact Veritas Global Advisory. Headquarters in Miami, Florida, USA. Reach our research, consulting, careers, and media teams." },
+      { name: "twitter:description", content: "Send an inquiry to Veritas Global Advisory or email the general, business, research, careers or media team. Headquarters in Miami, Florida." },
     ],
     scripts: [
       {
@@ -143,62 +142,65 @@ function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Contact" title="Engage with Veritas Global Advisory."
-        intro="Reach our headquarters in Miami or contact the practice most relevant to your inquiry." />
+      <PageHeader
+        eyebrow="Contact"
+        title="Send an inquiry."
+        intro="Use the form for commissions, media requests and general questions. You can also write to a team directly."
+      />
 
       <Section>
-        <div className="grid lg:grid-cols-[1fr_1.4fr] gap-14">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-16">
           <aside>
-            <h3 className="display-3 mb-4">Headquarters</h3>
-            <p className="text-muted-foreground leading-relaxed">
+            <h2 className="eyebrow mb-3">Headquarters</h2>
+            <p className="font-serif text-[1.2rem] leading-relaxed">
               Veritas Global Advisory<br />
               1450 Brickell Avenue, Suite 2400<br />
               Miami, Florida 33131, USA
             </p>
             <div className="mt-10 space-y-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Direct contacts</div>
+              <h2 className="eyebrow">Email a team</h2>
               <ul className="space-y-3">
                 {emails.map(([k, v]) => (
-                  <li key={k} className="flex items-center justify-between border-b border-border pb-3">
+                  <li key={k} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 border-t border-rule pt-3">
                     <span className="text-sm text-muted-foreground">{k}</span>
-                    <a href={`mailto:${v}`} className="text-sm font-medium text-[var(--navy-deep)] hover:text-[var(--gold)]">{v}</a>
+                    <a href={`mailto:${v}`} className="break-all text-[15px] hover:text-oxblood">{v}</a>
                   </li>
                 ))}
               </ul>
             </div>
           </aside>
 
-          <form onSubmit={handleSubmit} className="card-elevated p-8 md:p-12 grid sm:grid-cols-2 gap-6 self-start">
+          <form onSubmit={handleSubmit} className="grid gap-6 self-start border-t border-ink pt-8 sm:grid-cols-2">
             <Field label="Full name" name="name" required autoComplete="name" />
             <Field label="Organization" name="org" autoComplete="organization" />
             <Field label="Email" name="email" type="email" required autoComplete="email" />
             <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
             <Field label="Country" name="country" autoComplete="country-name" />
             <div>
-              <label htmlFor="contact-preferred" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">
+              <label htmlFor="contact-preferred" className="field-label">
                 Preferred contact method
               </label>
               <select id="contact-preferred" name="preferred" defaultValue="Email"
-                className="w-full h-12 px-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]">
+                className="field">
                 {PREFERRED_CONTACT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="contact-inquiry-type" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">
-                Inquiry type <span className="text-[var(--gold)]">*</span>
+              <label htmlFor="contact-inquiry-type" className="field-label">
+                Inquiry type <span className="text-oxblood">*</span>
               </label>
               <select id="contact-inquiry-type" name="inquiryType" required value={inquiryType}
                 onChange={(e) => setInquiryType(e.target.value)}
-                className="w-full h-12 px-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]">
+                className="field">
                 {INQUIRY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="contact-service" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">
+              <label htmlFor="contact-service" className="field-label">
                 Service of interest
               </label>
               <select id="contact-service" name="service" defaultValue=""
-                className="w-full h-12 px-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]">
+                className="field">
                 <option value="">Not specified</option>
                 {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -212,18 +214,18 @@ function ContactPage() {
             )}
             <Field label="Subject" name="subject" required className="sm:col-span-2" />
             <div className="sm:col-span-2">
-              <label htmlFor="contact-message" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Message</label>
-              <textarea id="contact-message" name="message" rows={6} required maxLength={5000} className="w-full px-4 py-3 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]" />
+              <label htmlFor="contact-message" className="field-label">Message</label>
+              <textarea id="contact-message" name="message" rows={6} required maxLength={5000} className="field" />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="contact-resume" className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">Attachment <span className="normal-case tracking-normal text-muted-foreground">(optional · PDF, Word, Excel, PNG or JPG, max 10 MB)</span></label>
+              <label htmlFor="contact-resume" className="field-label">Attachment <span className="font-normal text-ink-soft">(optional · PDF, Word, Excel, PNG or JPG, max 10 MB)</span></label>
               <input
                 id="contact-resume"
                 ref={fileRef}
                 type="file"
                 accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
                 onChange={(e) => setResume(e.target.files?.[0] ?? null)}
-                className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-[var(--navy-deep)] file:text-white file:text-xs file:uppercase file:tracking-[0.16em] file:cursor-pointer"
+                className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-ink file:text-paper file:text-xs file:cursor-pointer"
               />
               {resume && <div className="mt-2 text-xs text-muted-foreground">Selected: {resume.name}</div>}
             </div>
@@ -236,33 +238,32 @@ function ContactPage() {
 
             <div className="sm:col-span-2 flex items-start gap-3">
               <input id="contact-consent" name="consent" type="checkbox" required
-                className="mt-1 h-4 w-4 accent-[var(--navy-deep)]" />
+                className="mt-1 h-4 w-4 accent-[var(--oxblood)]" />
               <label htmlFor="contact-consent" className="text-sm text-muted-foreground leading-relaxed">
                 I consent to Veritas Global Advisory storing and using the details above to respond to my
-                inquiry. <span className="text-[var(--gold)]">*</span>
+                inquiry. <span className="text-oxblood">*</span>
               </label>
             </div>
 
             <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-2">
               <div aria-live="polite" className="min-w-0">
                 {sent ? (
-                  <p className="text-[var(--navy-deep)] font-medium">
+                  <p className="text-ink font-medium">
                     Thank you. Your inquiry has been received{reference ? <> under reference <strong>{reference}</strong></> : null}. A confirmation is on its way to your inbox.
                   </p>
                 ) : error ? (
-                  <p role="alert" className="text-sm text-red-600">{error}</p>
+                  <p role="alert" className="text-sm text-destructive">{error}</p>
                 ) : (
                   <span className="text-xs text-muted-foreground">The relevant Veritas team will review your inquiry.</span>
                 )}
               </div>
               <button type="submit" disabled={sending || sent} className="btn-primary disabled:opacity-60">
-                {sending ? "Sending…" : sent ? "Sent" : "Send Inquiry"}
+                {sending ? "Sending…" : sent ? "Sent" : "Send inquiry"}
               </button>
             </div>
           </form>
         </div>
       </Section>
-      <ImageStrip start={5} eyebrow="Our Presence" title="Miami headquarters and global reach." />
     </>
   );
 }
@@ -271,8 +272,8 @@ function Field({ label, name, type = "text", required, className = "", autoCompl
   const id = `contact-${name}`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-xs uppercase tracking-[0.18em] text-muted-foreground mb-2">{label}{required && <span className="text-[var(--gold)]"> *</span>}</label>
-      <input id={id} name={name} type={type} required={required} maxLength={500} autoComplete={autoComplete} className="w-full h-12 px-4 border border-border bg-background text-sm focus:outline-none focus:border-[var(--navy-deep)]" />
+      <label htmlFor={id} className="field-label">{label}{required && <span className="text-oxblood"> *</span>}</label>
+      <input id={id} name={name} type={type} required={required} maxLength={500} autoComplete={autoComplete} className="field" />
     </div>
   );
 }

@@ -14,6 +14,8 @@ export type Article = {
   img: string;
   tag: string;
   region: string;
+  /** Set for generated briefings; picks the map plate. */
+  continent?: string;
   title: string;
   author: string;
   date: string;

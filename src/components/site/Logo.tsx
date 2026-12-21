@@ -41,14 +41,10 @@ export function LogoMark({ size = 40, variant = "dark" }: { size?: number; varia
 export function BrandLockup({ onClick }: { onClick?: () => void }) {
   return (
     <Link to="/" onClick={onClick} className="flex items-center gap-3 group">
-      <LogoMark size={42} />
-      <span className="flex flex-col leading-tight">
-        <span className="text-sm font-semibold tracking-[0.22em] uppercase text-[var(--navy-deep)]">
-          Veritas
-        </span>
-        <span className="text-[10px] tracking-[0.32em] uppercase text-muted-foreground">
-          Global Advisory
-        </span>
+      <LogoMark size={38} />
+      <span className="flex flex-col leading-none">
+        <span className="font-serif text-[1.45rem] font-medium leading-none text-ink">Veritas</span>
+        <span className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-soft">Global Advisory</span>
       </span>
     </Link>
   );

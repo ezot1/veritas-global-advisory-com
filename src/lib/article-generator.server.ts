@@ -2,9 +2,16 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 import { ResearchGenerationError, parseResearchArticle, requireCompletedResearch, researchArticleResponseSchema, researchPrompt } from "./article-research";
-import { RECENT_ROTATION_LIMIT, REGIONAL_FOCUSES, selectBalancedFocus, type Continent } from "./article-rotation";
+import { REGIONAL_FOCUSES, ROTATION_HISTORY_LIMIT, describeSchedule, leadStyleFor, selectNextFocus, type Continent } from "./article-rotation";
 
 export { REGIONAL_FOCUSES } from "./article-rotation";
+
+const scheduleStatusSchema = z.object({
+  last_run_at: z.string().nullable(),
+  paused_reason: z.string().nullable(),
+  lease_active: z.boolean(),
+  jobs: z.array(z.object({ name: z.string().nullable(), schedule: z.string(), active: z.boolean() })),
+});
 
 function slugify(title: string) {
   return title
@@ -20,6 +27,19 @@ function formatDate(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
+export async function readArticleSchedule() {
+  const [{ data: status, error: statusError }, { data: rows, error: rowsError }] = await Promise.all([
+    supabaseAdmin.rpc("article_schedule_status"),
+    supabaseAdmin.from("generated_articles").select("continent, commissioned").order("created_at", { ascending: false }).limit(ROTATION_HISTORY_LIMIT),
+  ]);
+  if (statusError) throw statusError;
+  if (rowsError) throw rowsError;
+  const parsed = scheduleStatusSchema.parse(status);
+  const schedule = describeSchedule({ lastRunAt: parsed.last_run_at, pausedReason: parsed.paused_reason, leaseActive: parsed.lease_active }, rows ?? [], new Date());
+  const jobs = parsed.jobs.filter((job) => job.active);
+  return { ...schedule, pausedReason: parsed.paused_reason, activeJobs: jobs.length, checkSchedule: jobs[0]?.schedule ?? null };
+}
+
 export async function generateArticle(manual = true, resume = false, commissionedTopic?: string, commissionedContinent?: Continent) {
   const topic = commissionedTopic?.trim();
   const commissionedPick = topic ? REGIONAL_FOCUSES.find((focus) => focus.continent === commissionedContinent) : undefined;
@@ -30,21 +50,24 @@ export async function generateArticle(manual = true, resume = false, commissione
   if (claimed === null) throw new Error("Article generation is paused, already running, or not yet due");
 
   try {
-    const { data: recentRows, error: recentError } = await supabaseAdmin
+    const { data: recentRows, error: recentError, count } = await supabaseAdmin
       .from("generated_articles")
-      .select("continent, created_at")
+      .select("continent, commissioned, title", { count: "exact" })
       .order("created_at", { ascending: false })
-      .limit(RECENT_ROTATION_LIMIT);
+      .limit(ROTATION_HISTORY_LIMIT);
     if (recentError) throw recentError;
+    const history = recentRows ?? [];
 
-    const pick = commissionedPick ?? selectBalancedFocus((recentRows ?? []).map((row) => ({
-      continent: row.continent,
-      publishedAt: row.created_at,
-    })));
+    // Commissioned briefings use the chosen continent and leave the automatic order untouched.
+    const pick = commissionedPick ?? selectNextFocus(history);
     const focus = topic ? `the commissioned topic: ${topic}. Keep the analysis within ${pick.continent}; do not substitute the automatic rotation topic` : pick.focus;
+    const prompt = researchPrompt(pick.continent, focus, new Date().toISOString().slice(0, 10), {
+      leadStyle: leadStyleFor(count ?? history.length),
+      recentTitles: history.slice(0, 6).map((row) => row.title),
+    });
     const response = await generateResponse({
       model: "openai/gpt-6-astra",
-      input: researchPrompt(pick.continent, focus, new Date().toISOString().slice(0, 10)),
+      input: prompt,
       tools: [{ type: "web_search", search_context_size: "high" }],
       max_tool_calls: 10,
       include: ["web_search_call.action.sources"],
@@ -76,7 +99,7 @@ export async function generateArticle(manual = true, resume = false, commissione
         title: article.title, summary: article.summary,
         body: [...article.body, "Sources and references", ...article.sources.map((s, i) => `[${i + 1}] ${s.title} - ${s.url}`)],
         author: "Veritas Global Advisory Research Desk", image_url: pick.image,
-        published_date: formatDate(new Date()),
+        published_date: formatDate(new Date()), commissioned: Boolean(topic),
       },
     });
     if (completeError) throw completeError;

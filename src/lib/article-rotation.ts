@@ -54,47 +54,62 @@ export const REGIONAL_FOCUSES = [
   },
 ] as const;
 
-export const RECENT_ROTATION_LIMIT = 6;
+/** Enough history to find the last automatic briefing behind commissioned ones. */
+export const ROTATION_HISTORY_LIMIT = 40;
+export const ARTICLE_INTERVAL_MS = 14 * 24 * 60 * 60 * 1000;
 
-type RecentArticle = { continent: string; publishedAt: string };
+export type RotationHistoryRow = { continent: string; commissioned?: boolean | null };
 
-const legacyCoverage: Record<string, readonly Continent[]> = {
-  Africa: ["Africa"],
-  Europe: ["Europe"],
-  "Asia-Pacific": ["Asia", "Oceania"],
-  "Middle East": ["Asia"],
-  Americas: ["North America", "South America"],
-};
-
-export function selectBalancedFocus(recentArticles: readonly RecentArticle[]) {
-  const stats = CONTINENTS.map((continent) => ({ continent, count: 0, lastPublishedAt: 0 }));
-
-  for (const article of recentArticles) {
-    const exactContinent = CONTINENTS.find((continent) => continent === article.continent);
-    const covered = exactContinent ? [exactContinent] : (legacyCoverage[article.continent] ?? []);
-    const publishedAt = Date.parse(article.publishedAt) || 0;
-
-    for (const stat of stats) {
-      if (covered.includes(stat.continent)) {
-        stat.count += 1;
-        stat.lastPublishedAt = Math.max(stat.lastPublishedAt, publishedAt);
-      }
-    }
+/** The continent of the newest automatic briefing that names one of the six continents. */
+export function lastRotationContinent(history: readonly RotationHistoryRow[]): Continent | undefined {
+  for (const row of history) {
+    if (row.commissioned) continue;
+    const continent = CONTINENTS.find((candidate) => candidate === row.continent);
+    if (continent) return continent;
   }
+  return undefined;
+}
 
-  let best = stats[0];
-  if (!best) throw new Error("No continents configured");
-
-  for (const candidate of stats.slice(1)) {
-    if (
-      candidate.count < best.count ||
-      (candidate.count === best.count && candidate.lastPublishedAt < best.lastPublishedAt)
-    ) {
-      best = candidate;
-    }
-  }
-
-  const selected = REGIONAL_FOCUSES.find((focus) => focus.continent === best.continent);
+/**
+ * Fixed circular order: Africa, Europe, Asia, North America, South America,
+ * Oceania, then Africa again. `history` is newest first and holds only
+ * published briefings, so the order advances only when a briefing succeeds.
+ * Commissioned briefings and older rows with combined region names are skipped.
+ */
+export function selectNextFocus(history: readonly RotationHistoryRow[]) {
+  const last = lastRotationContinent(history);
+  const index = last ? (CONTINENTS.indexOf(last) + 1) % CONTINENTS.length : 0;
+  const selected = REGIONAL_FOCUSES.find((focus) => focus.continent === CONTINENTS[index]);
   if (!selected) throw new Error("Invalid continental rotation");
   return selected;
+}
+
+/** Opening approaches, cycled so consecutive briefings do not start the same way. */
+export const LEAD_STYLES = [
+  "a specific dated decision or event and who took it",
+  "one figure, what it measures and why it moved",
+  "a named place and what changed there",
+  "a deadline or scheduled event that is approaching and what depends on it",
+  "two official positions that do not fit together",
+] as const;
+
+export function leadStyleFor(publishedCount: number) {
+  return LEAD_STYLES[Math.abs(publishedCount) % LEAD_STYLES.length] ?? LEAD_STYLES[0];
+}
+
+export type ScheduleInput = { lastRunAt: string | null; pausedReason: string | null; leaseActive: boolean };
+
+/** What the scheduler will do next, for display. Mirrors the database gate: due once 14 full days have passed. */
+export function describeSchedule(state: ScheduleInput, history: readonly RotationHistoryRow[], now: Date) {
+  const last = state.lastRunAt ? Date.parse(state.lastRunAt) : NaN;
+  const nextDueAt = Number.isNaN(last) ? null : new Date(last + ARTICLE_INTERVAL_MS).toISOString();
+  const due = nextDueAt === null || Date.parse(nextDueAt) <= now.getTime();
+  const status = state.leaseActive ? "running" : state.pausedReason ? "paused" : due ? "due" : "waiting";
+  return {
+    status: status as "running" | "paused" | "due" | "waiting",
+    lastSuccessAt: Number.isNaN(last) ? null : new Date(last).toISOString(),
+    nextDueAt,
+    lastContinent: lastRotationContinent(history) ?? null,
+    nextContinent: selectNextFocus(history).continent,
+  };
 }

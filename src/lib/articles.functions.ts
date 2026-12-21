@@ -24,6 +24,7 @@ function rowToArticle(row: any): Article {
     img: row.image_url,
     tag: row.tag,
     region: row.region,
+    ...(typeof row.continent === "string" ? { continent: row.continent } : {}),
     title: row.title,
     author: row.author,
     date: row.published_date,

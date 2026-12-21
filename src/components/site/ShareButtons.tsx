@@ -22,7 +22,8 @@ export function ShareButtons({
   slug: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== "undefined" ? window.location.href : "";
+  // The public address, so server and browser render the same links.
+  const url = `https://veritasglobaladvisory.org/insights/${slug}`;
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
   const encodedSummary = encodeURIComponent(summary);
@@ -58,7 +59,7 @@ export function ShareButtons({
 
   return (
     <div className="flex items-center gap-3 flex-wrap">
-      <span className="text-[11px] uppercase tracking-[0.22em] text-[var(--gold)] font-semibold">Share</span>
+      <span className="dateline">Share</span>
       {links.map(({ name, channel, Icon, href }) => (
         <a
           key={name}
@@ -67,7 +68,7 @@ export function ShareButtons({
           rel="noopener noreferrer"
           onClick={() => track(channel)}
           aria-label={`Share on ${name}`}
-          className="inline-flex h-9 w-9 items-center justify-center border border-border text-[var(--navy-deep)] hover:bg-[var(--navy-deep)] hover:text-white hover:border-[var(--navy-deep)] transition-colors"
+          className="inline-flex h-9 w-9 items-center justify-center border border-rule text-ink hover:bg-ink hover:text-paper hover:border-ink transition-colors"
         >
           <Icon size={16} />
         </a>
@@ -76,7 +77,7 @@ export function ShareButtons({
         type="button"
         onClick={copy}
         aria-label="Copy link"
-        className="inline-flex h-9 w-9 items-center justify-center border border-border text-[var(--navy-deep)] hover:bg-[var(--navy-deep)] hover:text-white hover:border-[var(--navy-deep)] transition-colors"
+        className="inline-flex h-9 w-9 items-center justify-center border border-rule text-ink hover:bg-ink hover:text-paper hover:border-ink transition-colors"
       >
         {copied ? <Check size={16} /> : <Link2 size={16} />}
       </button>

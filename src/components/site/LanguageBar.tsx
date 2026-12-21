@@ -79,14 +79,14 @@ export function LanguageBar({ compact = false }: { compact?: boolean }) {
           : "flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase text-muted-foreground"
       }
     >
-      <Globe className="h-3.5 w-3.5 text-[var(--gold)]" aria-hidden />
+      <Globe className="h-3.5 w-3.5 text-ink-soft" aria-hidden />
       <label className="sr-only" htmlFor="lang-select">Translate</label>
       <select
         id="lang-select"
         aria-label="Translate site"
         value={current}
         onChange={(e) => change(e.target.value)}
-        className="bg-transparent border border-border/60 rounded-sm px-2 py-1 focus:outline-none focus:border-[var(--navy-deep)] text-[11px] uppercase tracking-[0.14em] cursor-pointer text-foreground"
+        className="bg-transparent border border-border/60 rounded-sm px-2 py-1 focus:outline-none focus:border-ink text-[11px] uppercase tracking-[0.14em] cursor-pointer text-foreground"
       >
         {LANGS.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>

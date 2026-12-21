@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { EmailMessageBody } from "@/components/admin/EmailMessageBody";
@@ -8,7 +8,7 @@ import { sendAdminReply, listSubmissionMessages, listInboundReplies, type Inboun
 import { sendComposedEmail, listSentEmails, listAllSentEmails } from "@/lib/admin/compose.functions";
 import { syncMailboxReplies } from "@/lib/admin/mailbox-sync.functions";
 import { CONTINENTS, type Continent } from "@/lib/article-rotation";
-import { generateArticleNow } from "@/lib/admin/generate-article.functions";
+import { generateArticleNow, getArticleSchedule } from "@/lib/admin/generate-article.functions";
 import { listReplyTracking, type ReplyTrackingContact } from "@/lib/admin/reply-tracking.functions";
 import {
   listReplyTemplates,
@@ -44,6 +44,10 @@ type Submission = {
 const STATUS_OPTIONS = ["new", "read", "replied", "archived"] as const;
 const FOLDER_OPTIONS = ["spam", "trash"] as const;
 
+function formatScheduleDate(iso: string) {
+  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+}
+
 function AdminPage() {
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
@@ -59,6 +63,24 @@ function AdminPage() {
   const [articleTopic, setArticleTopic] = useState("");
   const [articleContinent, setArticleContinent] = useState<Continent | "">("");
   const generateArticleFn = useServerFn(generateArticleNow);
+  const articleScheduleFn = useServerFn(getArticleSchedule);
+  const [articleSchedule, setArticleSchedule] = useState<Awaited<ReturnType<typeof getArticleSchedule>> | null>(null);
+  const [articleScheduleError, setArticleScheduleError] = useState(false);
+  const articleScheduleFnRef = useRef(articleScheduleFn);
+  articleScheduleFnRef.current = articleScheduleFn;
+  const loadArticleSchedule = useCallback(async () => {
+    try {
+      const schedule = await articleScheduleFnRef.current();
+      setArticleSchedule(schedule);
+      setArticlePaused(schedule.status === "paused");
+      setArticleScheduleError(false);
+    } catch {
+      setArticleScheduleError(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (isAdmin) void loadArticleSchedule();
+  }, [isAdmin, loadArticleSchedule]);
 
   async function handleGenerateArticle() {
     if (articleTopic.trim() && !articleContinent) {
@@ -86,6 +108,7 @@ function AdminPage() {
       setArticleNotice(e instanceof Error ? e.message : "Article generation failed");
     } finally {
       setGeneratingArticle(false);
+      void loadArticleSchedule();
     }
   }
 
@@ -247,6 +270,31 @@ function AdminPage() {
           ))}
         </div>
 
+        <section aria-labelledby="article-schedule-heading" className="mb-3 border border-border bg-card p-4">
+          <h2 id="article-schedule-heading" className="text-xs font-semibold uppercase tracking-wider text-foreground">Automatic briefings</h2>
+          {articleSchedule ? (
+            <>
+              <dl className="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div><dt className="text-xs text-muted-foreground">Status</dt><dd data-testid="article-schedule-status" className="mt-0.5 font-medium">{{ paused: "Paused for review", running: "Generating now", due: "Due at the next daily check", waiting: "Waiting for the due date" }[articleSchedule.status]}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Last published</dt><dd className="mt-0.5 font-medium">{articleSchedule.lastSuccessAt ? `${formatScheduleDate(articleSchedule.lastSuccessAt)}${articleSchedule.lastContinent ? ` (${articleSchedule.lastContinent})` : ""}` : "Not yet"}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Next due</dt><dd className="mt-0.5 font-medium">{articleSchedule.nextDueAt ? formatScheduleDate(articleSchedule.nextDueAt) : "Now"}{articleSchedule.status === "paused" ? " (held while paused)" : ""}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">Next continent</dt><dd data-testid="article-next-continent" className="mt-0.5 font-medium">{articleSchedule.nextContinent}</dd></div>
+              </dl>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                One briefing every 14 full days, in the order Africa, Europe, Asia, North America, South America, Oceania. The order moves on only after a briefing is published; commissioned topics do not change it.{" "}
+                {articleSchedule.activeJobs === 1
+                  ? `One scheduled check is active (${articleSchedule.checkSchedule === "0 10 * * *" ? "daily at 10:00 UTC" : articleSchedule.checkSchedule}).`
+                  : articleSchedule.activeJobs === 0
+                    ? "No scheduled check is active, so nothing will publish automatically."
+                    : `${articleSchedule.activeJobs} scheduled checks are active; only one can publish at a time.`}
+              </p>
+              {articleSchedule.pausedReason && <p className="mt-2 text-xs leading-relaxed text-destructive">Paused: {articleSchedule.pausedReason}</p>}
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">{articleScheduleError ? "The schedule could not be loaded." : "Loading schedule..."}</p>
+          )}
+        </section>
+
         <div className="mb-6 flex flex-col gap-2 border border-border bg-card p-4 sm:flex-row sm:items-center">
           <label htmlFor="commissioned-article-topic" className="shrink-0 text-xs font-semibold uppercase tracking-wider text-foreground">
             Commissioned topic <span className="font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
@@ -257,7 +305,7 @@ function AdminPage() {
             onChange={(event) => setArticleTopic(event.target.value)}
             maxLength={1200}
             disabled={generatingArticle}
-            placeholder="Leave blank for automatic continental rotation"
+            placeholder="Leave blank to use the next continent in order"
             className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           />
           {articleTopic.trim() && <div className="flex flex-col gap-1">
