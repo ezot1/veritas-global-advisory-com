@@ -15,6 +15,13 @@
       "when": 1794297673401,
       "tag": "0001_article_generation_owner_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797861799373,
+      "tag": "0002_article_rotation_circular_order",
+      "breakpoints": true
     }
   ]
 }
